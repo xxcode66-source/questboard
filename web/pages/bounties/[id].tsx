@@ -168,7 +168,7 @@ export default function BountyDetailPage() {
                   <>
                     <p className="text-amber-200/75 text-sm mb-4">Connect your Adena wallet to claim, submit, or approve — right from this page. No wallet? You can still do everything with gnokey (see the commands on the Bounties page).</p>
                     <button onClick={() => void connect()} className="text-sm font-bold bg-amber-500 text-[#1c110a] hover:bg-amber-400 px-5 py-2.5 rounded-full transition">
-                      Connect Adena
+                      Connect Wallet
                     </button>
                   </>
                 )}

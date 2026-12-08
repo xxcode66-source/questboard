@@ -92,7 +92,7 @@ export default function PostBountyForm({ onPosted }: { onPosted: () => void }) {
           {!address && (
             <p className="text-sm text-amber-200/80">
               Connect your Adena wallet first — the button is in the top bar.{' '}
-              <button onClick={() => void connect()} className="font-bold text-amber-300 underline">Connect Adena</button>
+              <button onClick={() => void connect()} className="font-bold text-amber-300 underline">Connect Wallet</button>
             </p>
           )}
           <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title — e.g. Translate README to Bahasa Indonesia" className={inputCls} maxLength={80} />

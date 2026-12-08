@@ -93,22 +93,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
 /** Header wallet button: connect, or the connected address. */
 export function WalletButton() {
-  const { address, balanceGnot, installed, connecting, error, connect, disconnect } = useWallet();
+  const { address, balanceGnot, connecting, error, connect, disconnect } = useWallet();
   const [showMenu, setShowMenu] = useState(false);
-
-  if (!installed) {
-    return (
-      <a
-        href={ADENA_INSTALL_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-xs font-bold bg-amber-500 text-[#1c110a] hover:bg-amber-400 px-3.5 py-2 rounded-full transition"
-        title="Install the Adena wallet extension to post and claim bounties from this site"
-      >
-        Get Adena 🦊
-      </a>
-    );
-  }
 
   if (!address) {
     return (
@@ -118,9 +104,18 @@ export function WalletButton() {
           disabled={connecting}
           className="text-xs font-bold bg-amber-500 text-[#1c110a] hover:bg-amber-400 disabled:opacity-60 px-3.5 py-2 rounded-full transition"
         >
-          {connecting ? 'Connecting…' : 'Connect Adena'}
+          {connecting ? 'Connecting…' : 'Connect Wallet'}
         </button>
-        {error && <span className="text-[11px] text-red-300 mt-1 max-w-[220px] text-right">{error}</span>}
+        {error && (
+          <span className="text-[11px] text-red-300 mt-1 max-w-[220px] text-right">
+            {error}{' '}
+            {error.includes('not installed') && (
+              <a href={ADENA_INSTALL_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-amber-300 underline">
+                Install Adena →
+              </a>
+            )}
+          </span>
+        )}
       </span>
     );
   }

@@ -73,7 +73,7 @@ export function parseGnot(coins: string): number {
 /** Connect: establish the site, make sure Adena is on Onyx, return address. */
 export async function connectAdena(): Promise<{ address: string; balanceGnot: number }> {
   const adena = getAdena();
-  if (!adena) throw new Error('Adena wallet is not installed. Install it from adena.app first.');
+  if (!adena) throw new Error('Adena wallet is not installed.');
   const est = await adena.AddEstablish('Questboard');
   if (est.status !== 'success') throw new Error(est.message || 'Connection rejected in Adena.');
   // Make sure the wallet is on the Onyx testnet.
