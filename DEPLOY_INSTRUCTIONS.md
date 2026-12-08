@@ -60,7 +60,7 @@ bash scripts/deploy.sh mykey onyx-1 "https://rpc.onyx.testnets.gno.land:443" que
 
 Tunggu beberapa menit, lalu cek di gnoweb:
 ```
-https://gnoweb.onyx.testnets.gno.land/r/questboard/board
+https://gnoweb.onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board
 ```
 
 ---
@@ -85,7 +85,7 @@ Pastikan Docker Desktop sudah running.
 3. Upload package files:
    - Escrow package dari `p/questboard/escrow/*.gno`
    - Board realm dari `r/questboard/board/*.gno`
-4. Set path: `gno.land/p/questboard/escrow` dan `gno.land/r/questboard/board`
+4. Set path: `gno.land/p/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/escrow` dan `gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board`
 5. Connect wallet dan submit
 
 ---
@@ -117,14 +117,14 @@ Edit `scripts/deploy.sh`, ubah `gaslimit="10000000"` jadi lebih besar.
 
 ### View on gnoweb
 ```
-https://gnoweb.onyx.testnets.gno.land/r/questboard/board
+https://gnoweb.onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board
 ```
 
 ### Test dengan Query
 
 ```bash
 # Get board content
-gnokey query eval gno.land/r/questboard/board 'Render("")' \
+gnokey query eval gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board 'Render("")' \
   --remote https://rpc.onyx.testnets.gno.land:443
 ```
 
@@ -135,8 +135,8 @@ Edit `web/.env.local`:
 NEXT_PUBLIC_GNO_RPC_URL=https://rpc.onyx.testnets.gno.land
 NEXT_PUBLIC_GNO_CHAIN_ID=onyx-1
 NEXT_PUBLIC_GNOWEB_URL=https://gnoweb.onyx.testnets.gno.land
-NEXT_PUBLIC_BOARD_REALM=gno.land/r/questboard/board
-NEXT_PUBLIC_ESCROW_PACKAGE=gno.land/p/questboard/escrow
+NEXT_PUBLIC_BOARD_REALM=gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board
+NEXT_PUBLIC_ESCROW_PACKAGE=gno.land/p/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/escrow
 ```
 
 Lalu Next.js bisa query data live dari blockchain.

@@ -1,89 +1,42 @@
-# Interactive deployment script for Questboard
-# This creates a key and deploys to Gno.land testnet
-
+# Interactive deployment for Questboard (Windows / PowerShell).
+# The key must already exist in gnokey (`gnokey add questboard`) and be
+# funded via https://faucet.gno.land. gnokey prompts for the password
+# itself; this script never handles passwords or private keys.
+# Namespace: on Gno.land you can only deploy under your own address
+# (or a GNS name you own), so $Namespace defaults to the deployer's
+# bech32 address.
 param(
-    [string]$Address = "g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs",
+    [string]$KeyName = "questboard",
     [string]$ChainId = "onyx-1",
     [string]$RpcUrl = "https://rpc.onyx.testnets.gno.land:443",
-    [string]$Namespace = "questboard"
+    [string]$Namespace = "g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs"
 )
 
-Write-Host "Questboard Deployment to Gno.land Onyx Testnet" -ForegroundColor Green
-Write-Host "===============================================" -ForegroundColor Green
-Write-Host "Address: $Address"
-Write-Host "Chain ID: $ChainId"
-Write-Host "RPC: $RpcUrl"
-Write-Host "Namespace: $Namespace"
-Write-Host ""
-
+$ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ProjectRoot = Split-Path -Parent $ScriptDir
 
-Write-Host "Checking gnokey..."
-gnokey version
-
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "ERROR: gnokey not found" -ForegroundColor Red
+if (-not (Get-Command gnokey -ErrorAction SilentlyContinue)) {
+    Write-Host "ERROR: gnokey not found. Install Gno first: https://docs.gno.land" -ForegroundColor Red
+    exit 1
+}
+$keys = gnokey list
+if ($keys -notmatch $KeyName) {
+    Write-Host "ERROR: Key '$KeyName' not found. Run: gnokey add $KeyName" -ForegroundColor Red
     exit 1
 }
 
-Write-Host "OK: gnokey is installed" -ForegroundColor Green
-Write-Host ""
+Write-Host "Deploying escrow package..." -ForegroundColor Green
+gnokey maketx addpkg -max-deposit="100000000ugnot" `
+  -pkgdir="$ProjectRoot\p\questboard\escrow" -pkgpath="gno.land/p/$Namespace/questboard/escrow" `
+  -remote="$RpcUrl" -chainid="$ChainId" -gas-fee="100000ugnot" -gas-wanted="30000000" $KeyName
+if ($LASTEXITCODE -ne 0) { Write-Host "ERROR: Failed to deploy escrow" -ForegroundColor Red; exit 1 }
 
-$KeyName = "questboard"
-
-Write-Host "Checking for existing key: $KeyName"
-gnokey list
-
-Write-Host ""
-Write-Host "If key doesn't exist, run:"
-Write-Host "  gnokey add $KeyName"
-Write-Host ""
-
-Write-Host "Deploying Escrow Package..."
-$pDir = Join-Path $ProjectRoot "p"
-$nsDir = Join-Path $pDir $Namespace
-$EscrowDir = Join-Path $nsDir "escrow"
-$EscrowPath = "gno.land/p/$Namespace/escrow"
-
-if (-not (Test-Path $EscrowDir)) {
-    Write-Host "ERROR: Escrow package not found at: $EscrowDir" -ForegroundColor Red
-    exit 1
-}
-
-echo "" | gnokey maketx addpkg -send="100000000ugnot" -pkgdir="$EscrowDir" -pkgpath="$EscrowPath" -remote="$RpcUrl" -chainid="$ChainId" -gas-fee="1ugnot" -gas-wanted="10000000" -insecure-password-stdin "$KeyName"
-
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "ERROR: Failed to deploy escrow" -ForegroundColor Red
-    exit 1
-}
-
-Write-Host "OK: Escrow deployed" -ForegroundColor Green
-Write-Host ""
-
-Write-Host "Deploying Board Realm..."
-$rDir = Join-Path $ProjectRoot "r"
-$rnsDir = Join-Path $rDir $Namespace
-$BoardDir = Join-Path $rnsDir "board"
-$BoardPath = "gno.land/r/$Namespace/board"
-
-if (-not (Test-Path $BoardDir)) {
-    Write-Host "ERROR: Board realm not found at: $BoardDir" -ForegroundColor Red
-    exit 1
-}
-
-echo "" | gnokey maketx addpkg -send="100000000ugnot" -pkgdir="$BoardDir" -pkgpath="$BoardPath" -remote="$RpcUrl" -chainid="$ChainId" -gas-fee="1ugnot" -gas-wanted="10000000" -insecure-password-stdin "$KeyName"
-
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "ERROR: Failed to deploy board" -ForegroundColor Red
-    exit 1
-}
-
-Write-Host "OK: Board deployed" -ForegroundColor Green
-Write-Host ""
+Write-Host "Deploying board realm..." -ForegroundColor Green
+gnokey maketx addpkg -max-deposit="100000000ugnot" `
+  -pkgdir="$ProjectRoot\r\questboard\board" -pkgpath="gno.land/r/$Namespace/questboard/board" `
+  -remote="$RpcUrl" -chainid="$ChainId" -gas-fee="100000ugnot" -gas-wanted="60000000" $KeyName
+if ($LASTEXITCODE -ne 0) { Write-Host "ERROR: Failed to deploy board" -ForegroundColor Red; exit 1 }
 
 Write-Host "DEPLOYMENT COMPLETE" -ForegroundColor Green
-Write-Host "===================="
-Write-Host ""
-Write-Host "View on gnoweb:"
-Write-Host "https://gnoweb.onyx.testnets.gno.land/r/$Namespace/board"
+Write-Host "View on gnoweb: https://gnoweb.onyx.testnets.gno.land/r/$Namespace/questboard/board"

@@ -19,6 +19,14 @@ const (
 	StatusExpired
 )
 
+// MaxRejections is how many times a poster may reject a submission.
+// The 1st rejection sends the bounty back to Claimed for a retry.
+// The 2nd (max) rejection releases the worker and re-opens the bounty.
+const MaxRejections = 2
+
+// MinReward is the minimum bounty reward, in ugnot (0.001 GNOT).
+const MinReward int64 = 1_000_000
+
 func (s Status) String() string {
 	switch s {
 	case StatusOpen:
@@ -40,21 +48,22 @@ func (s Status) String() string {
 
 // Bounty represents a task with payment held in escrow.
 type Bounty struct {
-	ID             string
-	Poster         string
-	Title          string
-	Description    string
-	Reward         int64
-	Worker         string
-	SubmissionURL  string
-	SubmissionNote string
-	Status         Status
-	CreatedAt      int64
-	ClaimDeadline  int64
-	ReviewDeadline int64
-	Tags           []string
-	RejectionCount int
-	FirstClaimedAt int64
+	ID              string
+	Poster          string
+	Title           string
+	Description     string
+	Reward          int64
+	Worker          string
+	SubmissionURL   string
+	SubmissionNote  string
+	RejectionReason string
+	Status          Status
+	CreatedAt       int64
+	ClaimDeadline   int64
+	ReviewDeadline  int64
+	Tags            []string
+	RejectionCount  int
+	FirstClaimedAt  int64
 }
 
 // Reputation tracks a user's history.
@@ -67,19 +76,21 @@ type Reputation struct {
 
 // Validation errors
 var (
-	ErrTitleTooShort     = errors.New("title must be 3-80 characters")
+	ErrTitleTooShort      = errors.New("title must be 3-80 characters")
 	ErrDescriptionTooLong = errors.New("description must be ≤ 1000 characters")
-	ErrRewardTooLow      = errors.New("reward must be ≥ 1,000,000 ugnot")
-	ErrURLTooLong        = errors.New("submission URL must be ≤ 200 characters")
-	ErrURLNotHTTPS       = errors.New("submission URL must start with https://")
-	ErrTooManyTags       = errors.New("max 5 tags per bounty")
-	ErrTagTooLong        = errors.New("tags must be ≤ 16 characters each")
-	ErrDeadlineTooShort  = errors.New("deadlines must be 1-365 days")
-	ErrInvalidStatus     = errors.New("invalid status transition")
-	ErrUnauthorized      = errors.New("unauthorized: caller not actor")
-	ErrSelfClaim         = errors.New("poster cannot claim their own bounty")
-	ErrNotWorker         = errors.New("only worker can submit")
-	ErrMaxRejectionsReached = errors.New("max rejections reached; worker released")
+	ErrRewardTooLow       = errors.New("reward must be ≥ 1,000,000 ugnot")
+	ErrURLTooLong         = errors.New("submission URL must be ≤ 200 characters")
+	ErrURLNotHTTPS        = errors.New("submission URL must start with https://")
+	ErrTooManyTags        = errors.New("max 5 tags per bounty")
+	ErrTagTooLong         = errors.New("tags must be ≤ 16 characters each")
+	ErrTagInvalid         = errors.New("tags must match ^[a-z0-9-]+$")
+	ErrDeadlineTooShort   = errors.New("deadlines must be 1-365 days")
+	ErrDeadlineExpired    = errors.New("deadline has expired")
+	ErrInvalidStatus      = errors.New("invalid status transition")
+	ErrUnauthorized       = errors.New("unauthorized: caller not actor")
+	ErrSelfClaim          = errors.New("poster cannot claim their own bounty")
+	ErrNotWorker          = errors.New("only worker can submit")
+	ErrMaxRejections      = errors.New("max rejections reached; worker released")
 )
 
 // ValidateTitle checks title length.
@@ -100,7 +111,7 @@ func ValidateDescription(desc string) error {
 
 // ValidateReward checks minimum reward.
 func ValidateReward(reward int64) error {
-	if reward < 1_000_000 {
+	if reward < MinReward {
 		return ErrRewardTooLow
 	}
 	return nil
@@ -128,7 +139,7 @@ func ValidateTags(tags []string) error {
 			return ErrTagTooLong
 		}
 		if !tagRe.MatchString(tag) {
-			return ErrTagTooLong
+			return ErrTagInvalid
 		}
 	}
 	return nil
@@ -161,7 +172,7 @@ func CanClaim(b *Bounty, worker string, now int64) error {
 		return ErrSelfClaim
 	}
 	if now > b.ClaimDeadline {
-		return ErrTitleTooShort
+		return ErrDeadlineExpired
 	}
 	return nil
 }
@@ -173,6 +184,9 @@ func CanSubmit(b *Bounty, worker string, now int64) error {
 	}
 	if b.Worker != worker {
 		return ErrNotWorker
+	}
+	if now > b.ClaimDeadline {
+		return ErrDeadlineExpired
 	}
 	return nil
 }
@@ -189,6 +203,9 @@ func CanApprove(b *Bounty, poster string) error {
 }
 
 // CanReject checks if a poster can reject work.
+// It allows the rejection that reaches MaxRejections (that one releases
+// the worker); a further rejection is impossible because the bounty is
+// no longer Submitted by then.
 func CanReject(b *Bounty, poster string) error {
 	if b.Status != StatusSubmitted {
 		return ErrInvalidStatus
@@ -196,8 +213,8 @@ func CanReject(b *Bounty, poster string) error {
 	if b.Poster != poster {
 		return ErrUnauthorized
 	}
-	if b.RejectionCount >= 2 {
-		return ErrMaxRejectionsReached
+	if b.RejectionCount >= MaxRejections {
+		return ErrMaxRejections
 	}
 	return nil
 }
@@ -211,6 +228,21 @@ func CanCancel(b *Bounty, poster string) error {
 		return ErrUnauthorized
 	}
 	return nil
+}
+
+// CanExpire reports whether a bounty is past a deadline that ends it:
+// an Open bounty past its claim deadline, a Claimed bounty whose worker
+// missed the claim (work) deadline, or a Submitted bounty past its
+// review deadline (poster never decided).
+func CanExpire(b *Bounty, now int64) bool {
+	switch b.Status {
+	case StatusOpen, StatusClaimed:
+		return now > b.ClaimDeadline
+	case StatusSubmitted:
+		return now > b.ReviewDeadline
+	default:
+		return false
+	}
 }
 
 // TransitionClaim marks a bounty as claimed.
@@ -247,18 +279,24 @@ func TransitionApprove(b *Bounty, poster string) error {
 	return nil
 }
 
-// TransitionReject returns a submitted bounty to claimed.
+// TransitionReject rejects a submission.
+// 1st rejection: back to Claimed, worker retries, reason is recorded.
+// 2nd (max) rejection: worker is released and the bounty re-opens.
 func TransitionReject(b *Bounty, poster, reason string) error {
 	if err := CanReject(b, poster); err != nil {
 		return err
 	}
 	b.RejectionCount++
-	if b.RejectionCount > 2 {
-		return ErrMaxRejectionsReached
+	b.RejectionReason = Sanitize(reason)
+	b.SubmissionURL = ""
+	b.SubmissionNote = ""
+	if b.RejectionCount >= MaxRejections {
+		b.Status = StatusOpen
+		b.Worker = ""
+		b.FirstClaimedAt = 0
+		return nil
 	}
 	b.Status = StatusClaimed
-	b.SubmissionURL = ""
-	b.SubmissionNote = Sanitize(reason)
 	return nil
 }
 
@@ -268,5 +306,19 @@ func TransitionCancel(b *Bounty, poster string) error {
 		return err
 	}
 	b.Status = StatusCancelled
+	return nil
+}
+
+// TransitionExpire marks an overdue bounty as expired. Only Open,
+// Claimed, and Submitted bounties can expire; terminal states cannot.
+func TransitionExpire(b *Bounty, now int64) error {
+	if !CanExpire(b, now) {
+		return ErrInvalidStatus
+	}
+	b.Status = StatusExpired
+	b.Worker = ""
+	b.FirstClaimedAt = 0
+	b.SubmissionURL = ""
+	b.SubmissionNote = ""
 	return nil
 }

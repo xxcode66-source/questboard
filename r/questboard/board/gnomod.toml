@@ -1,4 +1,2 @@
-module = "gno.land/r/questboard/board"
-gno = "1.0"
-
-require "gno.land/p/questboard/escrow" v0.0.0
+module = "gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board"
+gno = "0.9"

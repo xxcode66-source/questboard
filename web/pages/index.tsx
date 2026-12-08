@@ -1,5 +1,60 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
+
+const GNOWEB_URL =
+  'https://onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board';
+
+// Live open bounties, read from the deployed realm via the same-origin
+// /api/board route (it fetches gnoweb server-side, because gnoweb
+// sends no CORS headers for a direct browser fetch).
+function LiveBoard() {
+  const [lines, setLines] = useState<string[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/board?view=open')
+      .then((r) => r.json())
+      .then((d: { ok: boolean; lines?: string[]; error?: string }) => {
+        if (!cancelled) {
+          if (d.ok && d.lines) setLines(d.lines);
+          else setError(d.error || 'unknown error');
+        }
+      })
+      .catch((e: Error) => {
+        if (!cancelled) setError(e.message);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const bounties = (lines || []).filter((l) => l.startsWith('- ')).map((l) => l.slice(2));
+  const empty = lines !== null && bounties.length === 0;
+
+  return (
+    <div className="bg-black/40 border border-amber-700 rounded-lg p-6 max-w-2xl mx-auto mb-8 text-left">
+      <h3 className="text-xl font-bold text-amber-50 mb-4">🎯 Open Bounties — live from the chain</h3>
+      {lines === null && !error && <p className="text-amber-200">Loading live board…</p>}
+      {error && (
+        <p className="text-amber-200">
+          Could not load the live board ({error}). Open it directly on{' '}
+          <a className="underline text-amber-100" href={`${GNOWEB_URL}:open`} target="_blank" rel="noopener noreferrer">
+            gnoweb →
+          </a>
+        </p>
+      )}
+      {empty && <p className="text-amber-200">No open bounties right now — the demo bounty was completed and paid. Post the next one with gnokey.</p>}
+      {bounties.length > 0 && (
+        <ul className="space-y-2">
+          {bounties.slice(0, 5).map((b, i) => (
+            <li key={i} className="text-amber-100">🍺 {b}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 export default function Home() {
   return (
@@ -19,7 +74,11 @@ export default function Home() {
               <span className="text-3xl">🍺</span>
               <h1 className="text-2xl font-bold text-amber-100">Questboard</h1>
             </div>
-            <div className="text-amber-100 text-sm">Gno.land Testnet</div>
+            <div className="text-amber-100 text-sm">Gno.land Testnet · Onyx</div>
+            <div className="flex gap-4 text-sm">
+              <a href="/bounties" className="text-amber-100 hover:text-white">Bounties</a>
+              <a href="/leaderboard" className="text-amber-100 hover:text-white">Leaderboard</a>
+            </div>
           </div>
         </nav>
 
@@ -37,7 +96,7 @@ export default function Home() {
             <a href="#features" className="bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-8 rounded-lg transition">
               Learn More
             </a>
-            <a href="https://gnoweb.onyx.testnets.gno.land/r/questboard/board" target="_blank" rel="noopener noreferrer" className="bg-amber-700 hover:bg-amber-800 text-white font-bold py-3 px-8 rounded-lg transition">
+            <a href="https://onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board" target="_blank" rel="noopener noreferrer" className="bg-amber-700 hover:bg-amber-800 text-white font-bold py-3 px-8 rounded-lg transition">
               Go to gnoweb →
             </a>
           </div>
@@ -145,26 +204,21 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Quick Stats */}
+        {/* Live Status */}
         <section className="bg-black/30 py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid md:grid-cols-4 gap-8 text-center">
-              <div>
-                <div className="text-4xl font-bold text-amber-400 mb-2">100+</div>
-                <p className="text-amber-200">Unit Tests</p>
-              </div>
-              <div>
-                <div className="text-4xl font-bold text-amber-400 mb-2">1,600+</div>
-                <p className="text-amber-200">Lines of Code</p>
-              </div>
-              <div>
-                <div className="text-4xl font-bold text-amber-400 mb-2">7</div>
-                <p className="text-amber-200">UI Routes</p>
-              </div>
-              <div>
-                <div className="text-4xl font-bold text-amber-400 mb-2">60 KB</div>
-                <p className="text-amber-200">Documentation</p>
-              </div>
+            <h2 className="text-4xl font-bold text-amber-50 mb-6 text-center">Live on Onyx Testnet</h2>
+            <p className="text-amber-200 text-center max-w-2xl mx-auto mb-8">
+              Bounties, escrow, and reputation live on-chain at{' '}
+              <code className="text-amber-100">gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board</code>.
+              The board below reads that realm directly — the demo bounty
+              was already completed and paid on-chain.
+            </p>
+            <LiveBoard />
+            <div className="text-center">
+              <a href="/bounties" className="bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-8 rounded-lg transition inline-block">
+                View live bounties →
+              </a>
             </div>
           </div>
         </section>
@@ -179,13 +233,12 @@ export default function Home() {
 {`# Get testnet GNOT
 Visit https://faucet.gno.land
 
-# Deploy
+# Deploy (namespace defaults to your address)
 bash scripts/deploy.sh mykey onyx-1 \\
-  "https://rpc.onyx.testnets.gno.land:443" \\
-  questboard
+  "https://rpc.onyx.testnets.gno.land:443"
 
 # View on gnoweb
-https://gnoweb.onyx.testnets.gno.land/r/questboard/board`}
+https://onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board`}
             </pre>
           </div>
 

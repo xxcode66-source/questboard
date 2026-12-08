@@ -1,155 +1,151 @@
 # 🍺 Questboard
 
-A **tavern-themed bounty board** on Gno.land. Post tasks with native GNOT payment, builders claim and complete them, payment held in escrow until approval.
+A tavern-themed bounty board on **Gno.land** — post a bounty, lock GNOT in
+escrow, claim it, submit work, and get paid on approval. Built for the
+**Gnome Tavern Hackathon** (Gno.land, hosted on DoraHacks).
 
-## Why Questboard?
+- **Realm (live target):** `gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board` on Onyx testnet —
+  https://gnoweb.onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board
+- **Escrow package:** `gno.land/p/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/escrow`
+- **Web (landing + live board pages):** `web/` (Next.js 14, static)
+- **Hackathon:** submit by **2026-12-18 08:00 WIB** (01:00 UTC) — see
+  `docs/SUBMISSION.md`
 
-Gno.land needed a reusable, production-grade bounty escrow system. Questboard is:
-- **Secure**: Escrow pattern prevents rug pulls; all state transitions verified
-- **Composable**: Pure package (`p/questboard/escrow`) importable by other realms
-- **User-friendly**: Works with gnokey, Adena wallet, and gnoweb UI
-- **On-chain**: All logic and state live trustlessly on Gno.land
+## Status (verified, 2026-12-08)
 
-## Features
+| Check | Result |
+|---|---|
+| `gno test ./p/questboard/escrow/` | **15/15 PASS** (Gno v1.8.1) |
+| `gno test ./r/questboard/board/` | **13/13 PASS** (Gno v1.8.1) |
+| `gno fmt -diff` | clean |
+| `gno lint` | clean |
+| Web `npm run build` | **PASS**, 5 routes: `/`, `/bounties`, `/leaderboard`, `/404`, `/_app` |
+| Live Onyx deployment | **✅ LIVE** — see below |
 
-- 📝 **Post Bounties**: Post a task, fund it with GNOT (minimum 0.001 GNOT = 1,000,000 ugnot)
-- 🎯 **Claim & Work**: Builders claim, submit work (GitHub link, notes, etc.)
-- ✅ **Approve & Pay**: Poster reviews, approves → worker paid from escrow
-- 🔄 **Reject & Reiterate**: Poster can reject (max 2 times); worker gets another chance or is released
-- ⏱️ **Deadlines**: Claim deadline (how long to work) + Review deadline (how long to decide)
-- 💰 **Reputation**: On-chain reputation cards (bounties posted, completed, earned)
-- 🎪 **Tavern UI**: Polished web UI with emoji, stats, leaderboard, user profiles
+28 tests total. No claim in this repo is made without a test or a build
+behind it.
 
-## Quick Start
+## Live deployment (Onyx testnet, chain `onyx-1`)
 
-### 1. Install Gno
+Deployed **2026-12-08 ~18:15 WIB** from key `questboard`
+(`g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs`, 300 GNOT funded):
+
+- **Realm:** `gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board`
+  — https://onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board
+  — deploy tx `E46E246B1FB21655652FCACFAB839F860079C9C34432C4A29B98B8B991C09073`
+  (height 1710828, gas used 40,048,753)
+- **Escrow package:** `gno.land/p/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/escrow`
+  — deploy tx `2504CBE2F338D3FF72AEBCB7573B271A6F3D87F615AE534319CB6D8C44932C79`
+  (height 1710826, gas used 23,509,326)
+
+Paths are address-scoped: on Gno.land you can only deploy under your
+own address (or a GNS name you own). The original `gno.land/p/questboard/...`
+paths were rejected on-chain (`is not authorized to deploy packages to
+namespace 'questboard'`), so the modules were moved under the deployer
+address — the same convention every other Gnome Tavern project uses.
+
+**End-to-end test on-chain (verified on gnoweb):** bounty `b000001`
+("Demo: perbaiki typo di README", 1 GNOT) went Post → Claim → Submit →
+Approve → **Paid**. The bounty page shows Status: Paid, the worker
+(`g1ay7sa7rzmzm22uxnl8hjwwk04rv29n0va937vt`, a throwaway test key)
+received the 1 GNOT, and the leaderboard lists them. Gas used per
+call is ~18M for PostBounty and ~40M for the board deploy; use
+`-gas-wanted 20000000` for calls and `30000000`/`45000000` for the
+escrow/board deploys.
+
+**Gnoweb URL syntax:** Render args go after a **colon**, not a slash:
+`/r/<realm>:open`, `/r/<realm>:leaderboard`, `/r/<realm>:bounty/b000001`.
+A `/open` suffix looks for a package named `<realm>/open` and 404s.
+The web pages fetch the colon form.
+
+## How it works
+
+```
+PostBounty (pay ≥ 1,000,000 ugnot) → Claim → SubmitWork (https link)
+  → Approve (worker paid from escrow) | Reject (max 2x, then bounty re-opens)
+  → Cancel (Open only, poster refunded) | Release (worker gives up a Claim)
+  → ClaimExpired (overdue Open/Claimed → refund poster;
+                  overdue Submitted → pay worker, approval by silence)
+```
+
+- Title 3–80 chars, description ≤ 1000 chars, reward ≥ 1,000,000 ugnot
+  (1 GNOT), tags max 5, each `^[a-z0-9-]{1,16}$`, deadlines 1–365 days.
+- Bounty IDs are zero-padded (`b000001`) so AVL iteration stays in
+  numeric order.
+- Money: `PostBounty` takes exactly one ugnot coin via
+  `unsafe.OriginSend()`, guarded by `cur.Previous().IsUserCall()`.
+  Payouts use a RealmSend banker, state is updated before coins move,
+  and balances are read with `GetCoin(addr, denom)`.
+- `Render()` sanitizes all user text (`sanitize.InlineText` / `Block`);
+  read functions return value copies, never pointers into realm state.
+
+## Repo layout
+
+```
+p/questboard/escrow/   escrow state machine (pure package) + 15 tests
+r/questboard/board/    board realm (Gno v1.8 API) + 13 tests
+web/                   Next.js landing + /bounties + /leaderboard (live gnoweb reads)
+scripts/               deploy.sh / deploy.py / deploy-interactive.ps1 / demo.sh
+docs/                  DECISIONS.md, SUBMISSION.md, DEMO_SCRIPT.md
+p/nt/ p/onbloc/        vendored gnolang/gno nt packages — see p/nt/README.md
+                       (offline `gno test` only, never deployed)
+gnowork.toml           workspace file so gno resolves the local escrow package
+```
+
+## Quickstart — test locally
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/gnolang/gno/master/misc/install.sh | sh
-export PATH="$PATH:$HOME/.gno/bin"
-gno version
+# Install Gno (Go 1.23+ + gno v1.8.1 via the official installer)
+# https://docs.gno.land — then:
+export GNOROOT=/path/to/gno-src   # the gno binary needs this
+gno test ./p/questboard/escrow/ ./r/questboard/board/
+gno fmt -diff ./p/questboard/escrow/ ./r/questboard/board/
+cd web && npm install && npm run build
+bash scripts/demo.sh   # tests + web build + live gnoweb check, no keys needed
 ```
 
-### 2. Local Testing with gnodev
+## Deploy to Onyx testnet
 
 ```bash
-gnodev
-# Then visit http://localhost:8888/r/questboard/board
+gnokey add mykey            # then fund it at https://faucet.gno.land
+bash scripts/deploy.sh mykey onyx-1 https://rpc.onyx.testnets.gno.land:443 questboard
 ```
 
-### 3. Deploy to Testnet
+Deploy order matters: escrow first, then board. The scripts never ask
+for a private key — gnokey signs from its own keystore and prompts for
+the key password itself. Never paste a private key into a script or chat.
+
+## Use it (gnokey)
 
 ```bash
-# Get testnet GNOT
-# Visit https://faucet.gno.land and request funds
+# Post (tags are comma-separated; -send is exactly one ugnot coin)
+gnokey maketx call -pkgpath="gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board" -func="PostBounty" \
+  -args "Fix the docs" -args "Update the README" \
+  -args "docs,beginner" -args "7" -args "14" \
+  -send="5000000ugnot" mykey
 
-# Deploy
-./scripts/deploy.sh mykey onyx-1 "https://rpc.onyx.testnets.gno.land:443" questboard
-
-# Check deployment
-# https://gnoweb.onyx.testnets.gno.land/r/questboard/board
+gnokey maketx call -pkgpath="gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board" -func="Claim" -args "b000001" mykey
+gnokey maketx call -pkgpath="gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board" -func="SubmitWork" \
+  -args "b000001" -args "https://github.com/example/pr/1" -args "Done!" mykey
+gnokey maketx call -pkgpath="gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board" -func="Approve" -args "b000001" mykey
+gnokey maketx call -pkgpath="gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board" -func="ClaimExpired" -args "b000001" mykey
 ```
 
-## Architecture
+Full command list: open the realm's `/help` page on gnoweb.
 
-### Package vs Realm
-
-```
-p/questboard/escrow          Reusable pure logic (state machine, validation)
-   ├─ Type: Bounty, Status, Reputation
-   ├─ State Machine: Open → Claimed → Submitted → Paid (or cancelled/expired)
-   ├─ Validators: title, description, URL, reward, tags, deadlines
-   └─ Fully unit-tested (100+ test cases)
-
-r/questboard/board          Stateful realm (UI, caller tracking, coin sending)
-   ├─ State: avl.Tree of bounties, reputation map, global stats
-   ├─ Crossing functions: PostBounty, Claim, SubmitWork, Approve, Reject, Cancel, Release, ClaimExpired
-   ├─ Read helpers: GetBounty, ListOpen, Profile
-   ├─ Render (gnoweb UI): home, bounty detail, open/completed lists, user profile, leaderboard, help
-   └─ Realm tests: full workflows, caller verification, balance invariants
-```
-
-## API Reference (Quick)
-
-### Posting a Bounty
-```bash
-gnokey maketx call -pkgpath="gno.land/r/questboard/board" \
-  -func="PostBounty" \
-  -args "Title" -args "Description" -args "tag1,tag2" \
-  -args "7" -args "14" \
-  -send="5000000ugnot" \
-  mykey
-```
-
-### Claim
-```bash
-gnokey maketx call -pkgpath="gno.land/r/questboard/board" \
-  -func="Claim" -args "b1" mykey
-```
-
-### Submit Work
-```bash
-gnokey maketx call -pkgpath="gno.land/r/questboard/board" \
-  -func="SubmitWork" \
-  -args "b1" -args "https://github.com/pr/link" -args "Done!" mykey
-```
-
-### Approve & Pay
-```bash
-gnokey maketx call -pkgpath="gno.land/r/questboard/board" \
-  -func="Approve" -args "b1" mykey
-```
-
-## Security
-
-Questboard prioritizes security at every level:
-
-- **Caller Verification**: Every state-changing function verifies `std.PrevRealm().Addr` matches expected actor
-- **Escrow Invariant**: `sum(all non-final bounty rewards) ≤ realm balance`
-- **Checks-Effects-Interactions**: Validate → Update state → Send coins
-- **Input Validation**: Title, description, reward, URL, tags
-- **Sanitization**: All user text sanitized before rendering
-- **Deadline Bounds**: Prevents indefinite holds
-- **Rejection Limits**: Max 2 rejections per bounty
-
-## Testing
+## Web
 
 ```bash
-# Format
-gno fmt ./...
-
-# Lint
-gno lint ./...
-
-# Run tests
-gno test ./p/questboard/escrow/...
-gno test ./r/questboard/board/...
+cd web && npm install && npm run dev   # or npm run build
 ```
 
-## Deployment to Testnet
+Vercel: the root `vercel.json` builds from `web/` (`npm --prefix web run
+build`, output `web/.next`), so the project root directory stays the
+repo root. `/bounties` and `/leaderboard` read the live realm from
+gnoweb in the browser and show an honest error if the realm is not
+deployed yet or the request is blocked — no hardcoded numbers anywhere.
 
-```bash
-bash scripts/deploy.sh mykey onyx-1 "https://rpc.onyx.testnets.gno.land:443" questboard
-```
+## Hackathon submission
 
-## Demo
-
-```bash
-bash scripts/demo.sh onyx-1 "https://rpc.onyx.testnets.gno.land:443" key1 key2 questboard
-```
-
-## Documentation
-
-- **START_HERE.md** - Quick start (5 min)
-- **DEPLOY.md** - Deployment guide
-- **docs/DECISIONS.md** - Verified API choices
-- **docs/DEMO_SCRIPT.md** - Video script
-- **BUILD_SUMMARY.md** - Project overview
-
-## License
-
-MIT License - see LICENSE file.
-
----
-
-Built with 🍺 on Gno.land.
+See `docs/SUBMISSION.md` (checklist + what is still missing: live
+deployment, demo video, DoraHacks submit) and `docs/DEMO_SCRIPT.md`.

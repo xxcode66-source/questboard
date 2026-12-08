@@ -31,7 +31,7 @@ Edit `.env.local` with your Gno.land RPC endpoint:
 NEXT_PUBLIC_GNO_RPC=https://rpc.onyx.testnets.gno.land:443
 NEXT_PUBLIC_GNO_CHAIN_ID=onyx-1
 NEXT_PUBLIC_GNOWEB_URL=https://gnoweb.onyx.testnets.gno.land
-NEXT_PUBLIC_BOARD_PATH=gno.land/r/questboard/board
+NEXT_PUBLIC_BOARD_PATH=gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board
 ```
 
 ### 3. Run Locally
@@ -116,13 +116,13 @@ pages/about.tsx       # About Questboard
 
 The frontend connects to Questboard smart contract on Gno.land:
 
-- **Package**: `gno.land/p/questboard/escrow`
-- **Realm**: `gno.land/r/questboard/board`
+- **Package**: `gno.land/p/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/escrow`
+- **Realm**: `gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board`
 - **Testnet**: Onyx (onyx-1)
 - **RPC**: https://rpc.onyx.testnets.gno.land:443
 
 View on gnoweb:
-https://gnoweb.onyx.testnets.gno.land/r/questboard/board
+https://gnoweb.onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board
 
 ## License
 

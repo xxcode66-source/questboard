@@ -1,163 +1,85 @@
 #!/usr/bin/env python3
 """
-Deploy Questboard smart contracts to Gno.land testnet
-Usage: python deploy.py --privkey <hex_key> --address <address> --rpc <rpc_url>
+Deploy Questboard smart contracts to Gno.land testnet via gnokey.
+
+This script NEVER takes, prints, stores, or passes a private key.
+Signing is done by gnokey itself, from a key already in its keystore
+(`gnokey add <name>`). If gnokey is missing, it exits with instructions.
+
+On Gno.land you can only deploy under your own address (or a GNS name
+you own), so --namespace defaults to the deployer's bech32 address.
+Live paths:
+    gno.land/p/<address>/questboard/escrow
+    gno.land/r/<address>/questboard/board
+
+Usage:
+    python3 scripts/deploy.py --key mykey [--chain-id onyx-1]
+                               [--rpc https://rpc.onyx.testnets.gno.land:443]
+                               [--namespace g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs]
+                               [--dry-run]
 """
 
-import json
-import requests
-import sys
 import argparse
-import base64
-import hashlib
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
-# Try to import crypto libraries
-try:
-    from ecdsa import SigningKey, NIST256p
-    from ecdsa.util import sigencode_der
-    import ecdsa
-except ImportError:
-    print("❌ ecdsa library required. Install: pip install ecdsa")
-    sys.exit(1)
-
-try:
-    from google.protobuf import json_format
-except ImportError:
-    print("⚠️  protobuf library not found. Using JSON only.")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_NAMESPACE = "g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs"
 
 
-def read_gno_files(pkg_dir):
-    """Read all .gno files from package directory"""
-    files = []
-    pkg_path = Path(pkg_dir)
-    
-    if not pkg_path.exists():
-        raise FileNotFoundError(f"Package directory not found: {pkg_dir}")
-    
-    for gno_file in sorted(pkg_path.glob("*.gno")):
-        content = gno_file.read_text()
-        files.append({
-            "name": gno_file.name,
-            "body": content
-        })
-    
-    if not files:
-        raise FileNotFoundError(f"No .gno files found in {pkg_dir}")
-    
-    return files
-
-
-def create_add_pkg_message(pkg_path, pkg_dir, deposit="100000000ugnot"):
-    """Create AddPkg message"""
-    files = read_gno_files(pkg_dir)
-    
-    return {
-        "@type": "/vm.m_addpkg",
-        "creator": "",  # Will be filled with signer
-        "package": {
-            "name": pkg_path.split("/")[-1],
-            "path": pkg_path,
-            "files": files
-        },
-        "deposit": deposit
-    }
-
-
-def deploy_package(privkey_hex, address, rpc_url, pkg_path, pkg_dir, pkg_name):
-    """Deploy a single package"""
-    print(f"\n📦 Deploying {pkg_name}...")
-    print(f"   Path: {pkg_path}")
-    print(f"   Dir: {pkg_dir}")
-    
-    try:
-        # Read files
-        files = read_gno_files(pkg_dir)
-        print(f"   Files: {len(files)} .gno files")
-        
-        # Prepare message
-        msg = create_add_pkg_message(pkg_path, pkg_dir)
-        msg["creator"] = address
-        
-        print(f"   ✓ Message prepared")
-        
-        # In production, you'd sign this with the private key
-        # For now, just validate the structure
-        print(f"   ⚠️  Note: Actual signing requires Gno SDK setup")
-        
-        return True
-        
-    except Exception as e:
-        print(f"   ❌ Error: {e}")
-        return False
+def run(cmd, dry_run):
+    print("  $ " + " ".join(cmd))
+    if dry_run:
+        return 0
+    result = subprocess.run(cmd)
+    return result.returncode
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Deploy Questboard to Gno.land")
-    parser.add_argument("--privkey", required=True, help="Private key (hex format)")
-    parser.add_argument("--address", required=True, help="Account address")
-    parser.add_argument("--rpc", default="https://rpc.onyx.testnets.gno.land:443", 
-                       help="RPC URL")
-    parser.add_argument("--namespace", default="questboard", help="Package namespace")
-    
+    parser = argparse.ArgumentParser(description="Deploy Questboard via gnokey")
+    parser.add_argument("--key", required=True, help="gnokey key name (already in keystore)")
+    parser.add_argument("--chain-id", default="onyx-1")
+    parser.add_argument("--rpc", default="https://rpc.onyx.testnets.gno.land:443")
+    parser.add_argument("--namespace", default=DEFAULT_NAMESPACE,
+                        help="deployer's bech32 address (Gno.land namespace)")
+    parser.add_argument("--dry-run", action="store_true", help="print commands without running them")
     args = parser.parse_args()
-    
-    # Get project root
-    script_dir = Path(__file__).parent
-    project_root = script_dir.parent
-    
-    print("🍺 Questboard Deployment")
-    print("=" * 50)
-    print(f"Address: {args.address}")
-    print(f"RPC: {args.rpc}")
-    print(f"Namespace: {args.namespace}")
-    print()
-    
-    # Deploy escrow package
-    escrow_dir = project_root / "p" / args.namespace / "escrow"
-    escrow_path = f"gno.land/p/{args.namespace}/escrow"
-    
-    success_escrow = deploy_package(
-        args.privkey, 
-        args.address,
-        args.rpc,
-        escrow_path,
-        str(escrow_dir),
-        "Escrow Package"
-    )
-    
-    if not success_escrow:
-        print("❌ Failed to deploy escrow package")
-        sys.exit(1)
-    
-    # Deploy board realm
-    board_dir = project_root / "r" / args.namespace / "board"
-    board_path = f"gno.land/r/{args.namespace}/board"
-    
-    success_board = deploy_package(
-        args.privkey,
-        args.address,
-        args.rpc,
-        board_path,
-        str(board_dir),
-        "Board Realm"
-    )
-    
-    if not success_board:
-        print("❌ Failed to deploy board realm")
-        sys.exit(1)
-    
-    print()
-    print("✅ Deployment prepared!")
-    print()
-    print("⚠️  This script prepares transactions but does NOT sign them yet.")
-    print("    For actual deployment, use gnokey:")
-    print()
-    print(f'  bash scripts/deploy.sh "{args.address.split("g")[-1]}" onyx-1 "{args.rpc}" {args.namespace}')
-    print()
-    print(f"📋 View on gnoweb after deployment:")
-    print(f"   https://gnoweb.onyx.testnets.gno.land/r/{args.namespace}/board")
+
+    if shutil.which("gnokey") is None:
+        print("gnokey not found. Install Gno first: https://docs.gno.land")
+        print("Then: gnokey add", args.key, "  # import a key, then fund it at https://faucet.gno.land")
+        return 1
+
+    for pkg, path, gas_wanted in (
+        ("escrow", f"gno.land/p/{args.namespace}/questboard/escrow", "30000000"),
+        ("board", f"gno.land/r/{args.namespace}/questboard/board", "60000000"),
+    ):
+        pkgdir = PROJECT_ROOT / ("p" if pkg == "escrow" else "r") / "questboard" / pkg
+        if not pkgdir.is_dir():
+            print(f"Package directory not found: {pkgdir}")
+            return 1
+        print(f"Deploying {pkg} -> {path}")
+        code = run([
+            "gnokey", "maketx", "addpkg",
+            "-max-deposit=100000000ugnot",
+            f"-pkgdir={pkgdir}",
+            f"-pkgpath={path}",
+            f"-remote={args.rpc}",
+            f"-chainid={args.chain_id}",
+            "-gas-fee=100000ugnot",
+            f"-gas-wanted={gas_wanted}",
+            args.key,
+        ], args.dry_run)
+        if code != 0:
+            print(f"Failed to deploy {pkg} (exit {code})")
+            return code
+
+    print("Deployment complete.")
+    print(f"View: https://gnoweb.onyx.testnets.gno.land/r/{args.namespace}/questboard/board")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
