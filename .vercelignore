@@ -1,0 +1,13 @@
+# Ignore files that don't affect the Next.js build
+docs/
+p/
+r/
+scripts/
+.git/
+.gitignore
+gnomod.toml
+LICENSE
+QUICK_SUMMARY.md
+WEBSITE_SETUP.md
+README.md
+*.md
