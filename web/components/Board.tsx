@@ -1,5 +1,16 @@
-import React from 'react';
-import { GNOWEB_URL, REALM_PATH, formatDeadline, shortAddr, type BountyDetail, type BountyRow, type LeaderRow } from '../lib/board';
+import React, { useEffect, useState } from 'react';
+import { GNOWEB_URL, REALM_PATH, formatDeadline, formatRemaining, shortAddr, type BountyDetail, type BountyRow, type LeaderRow } from '../lib/board';
+import { WalletButton } from './Wallet';
+
+/** Ticking clock for countdowns (updates every 30s). */
+export function useNow(intervalMs = 30000): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), intervalMs);
+    return () => clearInterval(t);
+  }, [intervalMs]);
+  return now;
+}
 
 export function Nav({ active }: { active?: 'bounties' | 'leaderboard' }) {
   const link = (href: string, label: string, isActive?: boolean) => (
@@ -29,6 +40,7 @@ export function Nav({ active }: { active?: 'bounties' | 'leaderboard' }) {
           </span>
           {link('/bounties', 'Bounties', active === 'bounties')}
           {link('/leaderboard', 'Leaderboard', active === 'leaderboard')}
+          <WalletButton />
         </div>
       </div>
     </nav>
@@ -91,20 +103,32 @@ export function BountyCard({ b }: { b: BountyRow }) {
   );
 }
 
-// Detailed card with a link to the task itself (gnoweb bounty page).
+// Detailed card with a link to the task itself (on-site detail page).
 export function BountyDetailCard({ b }: { b: BountyDetail }) {
+  const now = useNow();
   const paid = b.status === 3;
-  const taskUrl = `${GNOWEB_URL}:bounty/${b.id}`;
+  const claimed = b.status === 1;
+  const submitted = b.status === 2;
+  const deadline = paid ? b.reviewDeadline : b.claimDeadline;
+  const deadlineLabel = paid ? 'Reviewed by' : claimed || submitted ? 'Review by' : 'Claim by';
+  const remaining = formatRemaining(deadline, now);
+  const urgent = !paid && deadline * 1000 - now < 24 * 3600 * 1000;
   return (
     <article className="bg-[#241811] border border-amber-800/40 rounded-2xl p-5 shadow-lg shadow-black/30 hover:border-amber-500/60 hover:-translate-y-0.5 transition flex flex-col">
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-lg font-semibold text-amber-50 leading-snug">{b.title}</h3>
         <span
           className={`shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${
-            paid ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
+            paid
+              ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40'
+              : claimed
+                ? 'bg-sky-500/15 text-sky-300 border border-sky-500/40'
+                : submitted
+                  ? 'bg-violet-500/15 text-violet-300 border border-violet-500/40'
+                  : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
           }`}
         >
-          {paid ? '✅ Paid' : '● Open'}
+          {paid ? '✅ Paid' : claimed ? '🛠 Claimed' : submitted ? '👀 Submitted' : '● Open'}
         </span>
       </div>
       {b.description && <p className="text-amber-200/75 text-sm leading-relaxed mt-2 line-clamp-3">{b.description}</p>}
@@ -117,12 +141,12 @@ export function BountyDetailCard({ b }: { b: BountyDetail }) {
           <span className="text-amber-200/70">Posted by</span>
           <code className="text-amber-100 text-xs" title={b.poster}>{shortAddr(b.poster)}</code>
         </div>
-        {!paid && (
-          <div className="flex items-center justify-between">
-            <span className="text-amber-200/70">Claim by</span>
-            <span className="text-amber-100 text-xs">{formatDeadline(b.claimDeadline)}</span>
-          </div>
-        )}
+        <div className="flex items-center justify-between">
+          <span className="text-amber-200/70">{deadlineLabel}</span>
+          <span className={`text-xs ${urgent ? 'text-red-300 font-bold' : 'text-amber-100'}`}>
+            {formatDeadline(deadline)} · {remaining}
+          </span>
+        </div>
         {paid && b.worker && (
           <div className="flex items-center justify-between">
             <span className="text-amber-200/70">Completed by</span>
@@ -131,8 +155,11 @@ export function BountyDetailCard({ b }: { b: BountyDetail }) {
         )}
       </div>
       <div className="mt-4 pt-4 border-t border-amber-800/30 flex items-center gap-4">
-        <a href={taskUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-amber-300 hover:text-amber-200">
+        <a href={`/bounties/${b.id}`} className="text-sm font-bold text-amber-300 hover:text-amber-200">
           View task →
+        </a>
+        <a href={`${GNOWEB_URL}:bounty/${b.id}`} target="_blank" rel="noopener noreferrer" className="text-sm text-amber-200/60 hover:text-amber-100">
+          gnoweb ↗
         </a>
         {paid && b.submissionUrl && (
           <a href={b.submissionUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-amber-200/70 hover:text-amber-100 underline">

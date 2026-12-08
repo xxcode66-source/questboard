@@ -121,6 +121,7 @@ export interface BountyDetail {
   submissionUrl: string;
   submissionNote: string;
   status: number;
+  createdAt: number; // unix seconds
   claimDeadline: number;
   reviewDeadline: number;
 }
@@ -129,12 +130,18 @@ export interface BountiesResponse {
   ok: boolean;
   open?: BountyDetail[];
   paid?: BountyDetail[];
+  bounty?: BountyDetail;
   stats?: { posted: number; completed: number; paidGnot: number; escrowedGnot: number };
   error?: string;
 }
 
 export async function fetchBounties(): Promise<BountiesResponse> {
   const r = await fetch('/api/bounties');
+  return (await r.json()) as BountiesResponse;
+}
+
+export async function fetchBounty(id: string): Promise<BountiesResponse> {
+  const r = await fetch(`/api/bounties?id=${encodeURIComponent(id)}`);
   return (await r.json()) as BountiesResponse;
 }
 
@@ -145,4 +152,19 @@ export function formatDeadline(unixSeconds: number): string {
     month: 'short',
     year: 'numeric',
   });
+}
+
+/** Live countdown text, e.g. "6d 4h left" / "3h 12m left" / "Expired". */
+export function formatRemaining(deadlineUnix: number, nowMs: number): string {
+  if (!deadlineUnix) return '—';
+  const diff = deadlineUnix * 1000 - nowMs;
+  if (diff <= 0) return 'Expired';
+  const s = Math.floor(diff / 1000);
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (d > 0) return `${d}d ${h}h left`;
+  if (h > 0) return `${h}h ${m}m left`;
+  if (m > 0) return `${m}m left`;
+  return `${s}s left`;
 }

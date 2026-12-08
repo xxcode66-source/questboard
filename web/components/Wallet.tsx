@@ -1,0 +1,149 @@
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { ADENA_INSTALL_URL, connectAdena, getAdena, getConnectedAccount, isAdenaInstalled } from '../lib/adena';
+import { shortAddr } from '../lib/board';
+
+interface WalletState {
+  address: string | null;
+  balanceGnot: number | null;
+  installed: boolean;
+  connecting: boolean;
+  error: string | null;
+  connect: () => Promise<void>;
+  disconnect: () => void;
+  refresh: () => Promise<void>;
+}
+
+const WalletContext = createContext<WalletState>({
+  address: null,
+  balanceGnot: null,
+  installed: false,
+  connecting: false,
+  error: null,
+  connect: async () => {},
+  disconnect: () => {},
+  refresh: async () => {},
+});
+
+export function useWallet(): WalletState {
+  return useContext(WalletContext);
+}
+
+const STORAGE_KEY = 'questboard-adena-connected';
+
+export function WalletProvider({ children }: { children: React.ReactNode }) {
+  const [address, setAddress] = useState<string | null>(null);
+  const [balanceGnot, setBalanceGnot] = useState<number | null>(null);
+  const [installed, setInstalled] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    const acc = await getConnectedAccount();
+    if (acc) {
+      setAddress(acc.address);
+      setBalanceGnot(acc.balanceGnot);
+    }
+  }, []);
+
+  // On load: if Adena is present and this site was connected before,
+  // restore the session silently (no popup).
+  useEffect(() => {
+    setInstalled(isAdenaInstalled());
+    if (typeof window === 'undefined') return;
+    if (window.localStorage.getItem(STORAGE_KEY) === '1') {
+      refresh().catch(() => {});
+    }
+    const adena = getAdena();
+    adena?.On('changedAccount', () => {
+      refresh().catch(() => {});
+    });
+  }, [refresh]);
+
+  const connect = useCallback(async () => {
+    setError(null);
+    if (!isAdenaInstalled()) {
+      setError('Adena is not installed.');
+      return;
+    }
+    setConnecting(true);
+    try {
+      const acc = await connectAdena();
+      setAddress(acc.address);
+      setBalanceGnot(acc.balanceGnot);
+      window.localStorage.setItem(STORAGE_KEY, '1');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Connection failed.');
+    } finally {
+      setConnecting(false);
+    }
+  }, []);
+
+  const disconnect = useCallback(() => {
+    setAddress(null);
+    setBalanceGnot(null);
+    window.localStorage.removeItem(STORAGE_KEY);
+  }, []);
+
+  return (
+    <WalletContext.Provider value={{ address, balanceGnot, installed, connecting, error, connect, disconnect, refresh }}>
+      {children}
+    </WalletContext.Provider>
+  );
+}
+
+/** Header wallet button: connect, or the connected address. */
+export function WalletButton() {
+  const { address, balanceGnot, installed, connecting, error, connect, disconnect } = useWallet();
+  const [showMenu, setShowMenu] = useState(false);
+
+  if (!installed) {
+    return (
+      <a
+        href={ADENA_INSTALL_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-xs font-bold bg-amber-500 text-[#1c110a] hover:bg-amber-400 px-3.5 py-2 rounded-full transition"
+        title="Install the Adena wallet extension to post and claim bounties from this site"
+      >
+        Get Adena 🦊
+      </a>
+    );
+  }
+
+  if (!address) {
+    return (
+      <span className="flex flex-col items-end">
+        <button
+          onClick={() => void connect()}
+          disabled={connecting}
+          className="text-xs font-bold bg-amber-500 text-[#1c110a] hover:bg-amber-400 disabled:opacity-60 px-3.5 py-2 rounded-full transition"
+        >
+          {connecting ? 'Connecting…' : 'Connect Adena'}
+        </button>
+        {error && <span className="text-[11px] text-red-300 mt-1 max-w-[220px] text-right">{error}</span>}
+      </span>
+    );
+  }
+
+  return (
+    <span className="relative">
+      <button
+        onClick={() => setShowMenu((v) => !v)}
+        className="flex items-center gap-2 text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 px-3 py-2 rounded-full hover:bg-emerald-500/25 transition"
+        title={address}
+      >
+        <span className="h-2 w-2 rounded-full bg-emerald-400" />
+        {shortAddr(address)}
+        {balanceGnot !== null && <span className="text-emerald-200/70 font-medium">{balanceGnot} GNOT</span>}
+      </button>
+      {showMenu && (
+        <span className="absolute right-0 mt-2 w-56 bg-[#241811] border border-amber-800/50 rounded-xl shadow-xl shadow-black/50 p-3 z-50 block">
+          <span className="block text-[11px] text-amber-200/60 break-all">{address}</span>
+          <button onClick={() => { setShowMenu(false); disconnect(); }} className="mt-2 text-xs font-bold text-red-300 hover:text-red-200">
+            Disconnect
+          </button>
+        </span>
+      )}
+    </span>
+  );
+}

@@ -25,6 +25,7 @@ export interface BountyDetail {
   submissionUrl: string;
   submissionNote: string;
   status: number; // 0 open, 1 claimed, 2 submitted, 3 paid, 4 cancelled, 5 expired
+  createdAt: number; // unix seconds
   claimDeadline: number; // unix seconds
   reviewDeadline: number; // unix seconds
 }
@@ -78,6 +79,7 @@ function parseBounties(dump: string): BountyDetail[] {
       submissionUrl: strings[5] || '',
       submissionNote: strings[6] || '',
       status: parseInt(sm[1], 10),
+      createdAt: ints[1],
       claimDeadline: ints[2],
       reviewDeadline: ints[3],
     });
@@ -106,6 +108,24 @@ function parseStats(dump: string): { posted: number; completed: number; paidGnot
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   try {
+    const id = typeof req.query.id === 'string' ? req.query.id.trim() : '';
+    if (id) {
+      // Single bounty (used by the detail page).
+      if (!/^b\d{6}$/.test(id)) {
+        res.status(400).json({ ok: false, error: 'invalid bounty id' });
+        return;
+      }
+      const dump = await qeval(`${REALM}.GetBounty("${id}")`);
+      const found = parseBounties(dump);
+      // A missing bounty still decodes as an empty struct (id "").
+      if (found.length === 0 || !found[0].id) {
+        res.status(404).json({ ok: false, error: 'bounty not found' });
+        return;
+      }
+      res.setHeader('Cache-Control', 's-maxage=15, stale-while-revalidate=30');
+      res.status(200).json({ ok: true, bounty: found[0] });
+      return;
+    }
     const [openDump, paidDump, statsDump] = await Promise.all([
       qeval(`${REALM}.ListOpen(20)`),
       qeval(`${REALM}.ListByStatus(3, 20)`),
