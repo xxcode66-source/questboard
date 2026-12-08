@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Head from 'next/head';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { fetchProfile, shortAddr, type ProfileData } from '../../lib/board';
 import { Nav, Footer } from '../../components/Board';
@@ -36,7 +37,7 @@ export default function BuilderProfile() {
       <div className="min-h-screen tavern-wood">
         <Nav active="profile" />
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <a href="/profile" className="text-sm text-amber-300 hover:text-amber-200">← My profile</a>
+          <Link href="/profile" className="text-sm text-amber-300 hover:text-amber-200">← My profile</Link>
           <h1 className="font-display text-4xl md:text-5xl font-bold text-amber-50 mt-4 mb-3">Builder Profile</h1>
           <p className="text-amber-200/75 mb-8 max-w-2xl">
             <code className="text-amber-100 break-all" title={addr}>{addr || '…'}</code>

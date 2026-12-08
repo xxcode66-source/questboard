@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { GNOWEB_URL, REALM_PATH, SITE_URL, formatDeadline, formatRemaining, shortAddr, type BountyDetail, type BountyRow, type LeaderRow } from '../lib/board';
 import { WalletButton } from './Wallet';
 
@@ -70,23 +71,26 @@ export function Tilt({ children, max = 7 }: { children: React.ReactNode; max?: n
 }
 
 export function Nav({ active }: { active?: 'bounties' | 'leaderboard' | 'profile' }) {
+  // Next.js Link = client-side navigation: the page does NOT reload, so
+  // the WalletProvider (and the connected address) stays mounted.
+  // A plain <a> would full-reload on every nav and wipe the session.
   const link = (href: string, label: string, isActive?: boolean) => (
-    <a
+    <Link
       href={href}
       className={`text-sm font-medium transition ${
         isActive ? 'text-amber-300 border-b-2 border-amber-400 pb-0.5' : 'text-amber-100/80 hover:text-white'
       }`}
     >
       {label}
-    </a>
+    </Link>
   );
   return (
     <nav className="sticky top-0 z-50 bg-[#17100b]/90 backdrop-blur-md border-b border-amber-800/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex justify-between items-center">
-        <a href="/" className="flex items-center gap-2.5">
+        <Link href="/" className="flex items-center gap-2.5">
           <img src="/logo.png" alt="Questboard logo" className="h-9 w-9 drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]" />
           <span className="font-display text-xl font-bold tracking-wide text-amber-100">Questboard</span>
-        </a>
+        </Link>
         <div className="flex items-center gap-5">
           <span className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
             <span className="relative flex h-2 w-2">
@@ -213,9 +217,9 @@ export function BountyDetailCard({ b }: { b: BountyDetail }) {
         )}
       </div>
       <div className="mt-4 pt-4 border-t border-amber-800/30 flex items-center gap-4">
-        <a href={`/bounties/${b.id}`} className="text-sm font-bold text-amber-300 hover:text-amber-200">
+        <Link href={`/bounties/${b.id}`} className="text-sm font-bold text-amber-300 hover:text-amber-200">
           View task →
-        </a>
+        </Link>
         <a href={`${GNOWEB_URL}:bounty/${b.id}`} target="_blank" rel="noopener noreferrer" className="text-sm text-amber-200/60 hover:text-amber-100">
           gnoweb ↗
         </a>
@@ -268,11 +272,11 @@ export function LeaderboardTable({ rows }: { rows: LeaderRow[] }) {
             <tr key={r.rank} className="border-b border-amber-800/20 last:border-0 hover:bg-amber-900/20 transition">
               <td className="px-5 py-4 text-lg">{MEDAL[r.rank - 1] ?? `#${r.rank}`}</td>
               <td className="px-5 py-4">
-                <a href={`/profile/${r.builder}`} title={r.builder} className="hover:underline">
+                <Link href={`/profile/${r.builder}`} title={r.builder} className="hover:underline">
                   <code className="text-amber-100 text-sm">
                     {shortAddr(r.builder)}
                   </code>
-                </a>
+                </Link>
               </td>
               <td className="px-5 py-4 text-right text-amber-100 font-semibold">{r.completed}</td>
               <td className="px-5 py-4 text-right font-display font-bold gold-text">{r.earned}</td>

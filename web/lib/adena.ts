@@ -64,6 +64,33 @@ export function isAdenaInstalled(): boolean {
   return getAdena() !== null;
 }
 
+/**
+ * Wait for the Adena extension to inject window.adena. Extensions can
+ * inject after the app mounts, so a one-shot check on load misses it
+ * and the wallet looks disconnected until the user clicks Connect.
+ */
+export function waitForAdena(timeoutMs = 5000): Promise<AdenaWallet | null> {
+  return new Promise((resolve) => {
+    const existing = getAdena();
+    if (existing) {
+      resolve(existing);
+      return;
+    }
+    if (typeof window === 'undefined') {
+      resolve(null);
+      return;
+    }
+    const start = Date.now();
+    const t = setInterval(() => {
+      const a = getAdena();
+      if (a || Date.now() - start >= timeoutMs) {
+        clearInterval(t);
+        resolve(a);
+      }
+    }, 200);
+  });
+}
+
 /** Parse a coins string like "299800000ugnot" into GNOT. */
 export function parseGnot(coins: string): number {
   const m = coins.match(/(\d+)ugnot/);

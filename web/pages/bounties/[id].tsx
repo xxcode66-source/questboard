@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Head from 'next/head';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { fetchBounty, formatDeadline, formatRemaining, shortAddr, type BountyDetail } from '../../lib/board';
 import { callBoard, REALM_PATH, txUrl } from '../../lib/adena';
@@ -97,7 +98,7 @@ export default function BountyDetailPage() {
       <div className="min-h-screen tavern-wood">
         <Nav active="bounties" />
         <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <a href="/bounties" className="text-sm text-amber-300 hover:text-amber-200">← All bounties</a>
+          <Link href="/bounties" className="text-sm text-amber-300 hover:text-amber-200">← All bounties</Link>
           {error && (
             <div className="mt-6 bg-red-500/10 border border-red-500/30 rounded-2xl p-6 text-red-200">
               {error} <a href="/bounties" className="underline">Back to the board.</a>

@@ -68,6 +68,12 @@ address lookup. Leaderboard builders link to their profiles. Every list is pagin
 sections on profile pages, and the leaderboard); the board API now reads
 up to 50 bounties per status from the chain so later pages have data.
 The homepage still shows a 6-bounty preview with a View-all link.
+Wallet sessions survive refresh + navigation (fix 8 Dec ~21:25 WIB):
+nav links were plain `<a>` tags, so every click reloaded the whole page
+and wiped the in-memory address, and the one-shot restore on load ran
+before the Adena extension had injected `window.adena` (never retried).
+Fixed with Next.js `<Link>` client-side routing + `waitForAdena` polling
+(up to 5s) + retried silent `GetAccount` restore.
 
 **End-to-end test on-chain (verified on gnoweb):** bounty `b000001`
 ("Demo: perbaiki typo di README", 1 GNOT) went Post → Claim → Submit →

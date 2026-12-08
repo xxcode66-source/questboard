@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
+import Link from 'next/link';
 import { fetchBounties, type BountyDetail } from '../lib/board';
 import { Nav, Footer, BountyDetailCard, EmptyBoard, SkeletonCard, Tilt } from '../components/Board';
 
@@ -131,9 +132,9 @@ export default function Home() {
               Post tasks with GNOT payment. Builders claim them. Payment held in secure escrow until work is approved.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center mb-12">
-              <a href="/bounties" className="bg-amber-500 hover:bg-amber-400 text-[#1c110a] font-bold py-3.5 px-8 rounded-full transition shadow-lg shadow-amber-900/50 hover:-translate-y-0.5">
+              <Link href="/bounties" className="bg-amber-500 hover:bg-amber-400 text-[#1c110a] font-bold py-3.5 px-8 rounded-full transition shadow-lg shadow-amber-900/50 hover:-translate-y-0.5">
                 Browse live bounties →
-              </a>
+              </Link>
               <a href="https://onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board" target="_blank" rel="noopener noreferrer" className="bg-white/10 hover:bg-white/15 text-amber-50 font-bold py-3.5 px-8 rounded-full transition border border-amber-200/30">
                 Open in gnoweb →
               </a>
@@ -154,9 +155,9 @@ export default function Home() {
           </p>
           <LiveBoard />
           <div className="text-center mt-8">
-            <a href="/bounties" className="inline-block bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 px-8 rounded-full transition shadow-lg shadow-amber-900/40">
+            <Link href="/bounties" className="inline-block bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 px-8 rounded-full transition shadow-lg shadow-amber-900/40">
               View all bounties →
-            </a>
+            </Link>
           </div>
         </section>
 

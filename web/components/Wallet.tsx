@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { ADENA_INSTALL_URL, connectAdena, getAdena, getConnectedAccount, isAdenaInstalled } from '../lib/adena';
+import { ADENA_INSTALL_URL, connectAdena, getConnectedAccount, isAdenaInstalled, waitForAdena } from '../lib/adena';
 import { shortAddr } from '../lib/board';
 
 interface WalletState {
@@ -10,7 +10,7 @@ interface WalletState {
   error: string | null;
   connect: () => Promise<void>;
   disconnect: () => void;
-  refresh: () => Promise<void>;
+  refresh: () => Promise<boolean>;
 }
 
 const WalletContext = createContext<WalletState>({
@@ -21,7 +21,7 @@ const WalletContext = createContext<WalletState>({
   error: null,
   connect: async () => {},
   disconnect: () => {},
-  refresh: async () => {},
+  refresh: async () => false,
 });
 
 export function useWallet(): WalletState {
@@ -37,26 +37,48 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<boolean> => {
     const acc = await getConnectedAccount();
     if (acc) {
       setAddress(acc.address);
       setBalanceGnot(acc.balanceGnot);
+      return true;
     }
+    return false;
   }, []);
 
   // On load: GetAccount is a silent read (no popup), so if the site was
   // already established in Adena, restore the session on every load.
-  // (Relying only on a flag set after a successful connect breaks when
-  // the first connect attempt failed with "already connected".)
+  // Two things used to break this: the effect ran once, before the
+  // extension had injected window.adena (no retry), and every nav link
+  // was a plain <a>, so each navigation reloaded the whole page and
+  // wiped the in-memory address. Now we wait for the injection and
+  // retry the read, and nav uses Next.js client-side routing.
   useEffect(() => {
-    setInstalled(isAdenaInstalled());
-    if (typeof window === 'undefined') return;
-    refresh().catch(() => {});
-    const adena = getAdena();
-    adena?.On('changedAccount', () => {
-      refresh().catch(() => {});
-    });
+    let cancelled = false;
+    (async () => {
+      const adena = await waitForAdena(5000);
+      if (cancelled) return;
+      setInstalled(!!adena);
+      if (!adena) return;
+      // The extension can inject before it is ready to answer
+      // GetAccount, so retry the silent read a few times.
+      for (let i = 0; i < 3; i++) {
+        try {
+          if (await refresh()) break;
+        } catch {
+          // try again below
+        }
+        await new Promise((r) => setTimeout(r, 500));
+        if (cancelled) return;
+      }
+      adena.On('changedAccount', () => {
+        refresh().catch(() => {});
+      });
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [refresh]);
 
   const connect = useCallback(async () => {
