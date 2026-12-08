@@ -6,8 +6,8 @@ import { Nav, Footer, BountyDetailCard, EmptyBoard, SkeletonCard, Tilt, Reveal }
 
 function StatCard({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
-    <div className="bg-black/30 border border-amber-700/40 rounded-2xl px-6 py-5 backdrop-blur-sm transition hover:-translate-y-1 hover:border-amber-500/60 hover:shadow-lg hover:shadow-amber-900/30">
-      <div className="font-display text-3xl md:text-4xl font-bold gold-text">{value}</div>
+    <div className="border-t border-amber-500/40 pt-4 transition hover:border-amber-400">
+      <div className="font-display text-4xl md:text-5xl font-bold gold-text">{value}</div>
       <div className="text-sm font-semibold text-amber-100 mt-1">{label}</div>
       <div className="text-xs text-amber-200/60">{sub}</div>
     </div>
@@ -62,21 +62,108 @@ function LiveBoard() {
   );
 }
 
-const FEATURES = [
-  { icon: '📝', title: 'Post Bounties', text: 'Post tasks with GNOT payment. Payment held in escrow until work is approved.' },
-  { icon: '🎯', title: 'Claim & Build', text: 'Builders claim bounties, complete work, submit links and notes.' },
-  { icon: '✅', title: 'Approve & Pay', text: 'Posters review and approve work. Workers get paid from escrow instantly.' },
-  { icon: '💰', title: 'Reputation', text: 'On-chain reputation cards track bounties posted, completed, and earnings.' },
-  { icon: '🔒', title: 'Secure Escrow', text: 'Escrow pattern prevents rug pulls. Funds released only on approval.' },
-  { icon: '🎪', title: 'Tavern Theme', text: 'Polished UI with leaderboard, stats, and tavern-themed aesthetics.' },
+const HOW_STEPS = [
+  { n: '1', word: 'Post', text: 'Poster creates a bounty and locks GNOT in escrow. Funds cannot move until the work is approved.' },
+  { n: '2', word: 'Claim', text: 'A builder claims the bounty, first come first served. One bounty, one worker.' },
+  { n: '3', word: 'Submit', text: 'Work lands with a link and a note. The poster reviews it on the detail page.' },
+  { n: '4', word: 'Paid', text: 'Approved work releases the escrow instantly. GNOT lands straight in the builder\u2019s wallet.' },
 ];
 
-const STEPS = [
-  { n: 1, title: 'Post a Task', text: 'Poster creates a bounty and sends GNOT payment. Funds held in escrow.' },
-  { n: 2, title: 'Builder Claims', text: 'Builder claims the bounty and starts working on it.' },
-  { n: 3, title: 'Submit Work', text: 'Builder submits work with GitHub link or other proof of completion.' },
-  { n: 4, title: 'Approve & Pay', text: 'Poster approves work. Builder gets paid from escrow instantly.' },
-];
+/**
+ * Sticky scroll section: one viewport tall, four steps. Scrolling through
+ * the 400vh container switches the step; the pixel number flickers in
+ * and the word slides up, like a display settling on the next step.
+ */
+function HowItWorksScroll() {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const onScroll = () => {
+      const el = ref.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const total = el.offsetHeight - window.innerHeight;
+      if (total <= 0) return;
+      const p = Math.min(1, Math.max(0, -rect.top / total));
+      setStep(Math.min(HOW_STEPS.length - 1, Math.floor(p * HOW_STEPS.length)));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  const s = HOW_STEPS[step];
+  return (
+    <div ref={ref} className="relative h-[400vh]">
+      <div className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center">
+        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+          <p className="font-space-mono text-xs tracking-widest text-amber-500 mb-8 md:mb-12">
+            <span className="text-amber-500">■</span> How it settles
+          </p>
+          <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-16">
+            <div key={s.n} className="pixel-in font-pixel text-amber-500 leading-none text-[5rem] md:text-[11rem] select-none">
+              {s.n}
+            </div>
+            <div key={s.word} className="word-in">
+              <h3 className="font-display text-6xl md:text-8xl font-black text-amber-50 leading-none">
+                {s.word}
+                <span className="text-amber-500">.</span>
+              </h3>
+              <p className="text-amber-200/75 text-base md:text-lg leading-relaxed max-w-md mt-5">{s.text}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 mt-12 md:mt-16">
+            {HOW_STEPS.map((_, i) => (
+              <span key={i} className={`h-1 w-12 rounded-full transition-colors duration-300 ${i === step ? 'bg-amber-500' : i < step ? 'bg-amber-500/50' : 'bg-white/15'}`} />
+            ))}
+            <span className="font-space-mono text-xs text-amber-200/50 ml-2">
+              0{step + 1} / 0{HOW_STEPS.length}
+            </span>
+            {step === 0 && <span className="font-space-mono text-xs text-amber-200/50 ml-4 animate-bounce">Scroll ↓</span>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** A live open bounty rendered as a dark editorial card. */
+function FeaturedBountyCard({ b }: { b: BountyDetail }) {
+  return (
+    <div className="bg-[#111010] border border-white/10 rounded-2xl p-6 shadow-2xl shadow-black/60">
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <span className="font-space-mono text-xs text-amber-200/60">
+          {b.id} · {b.status === 0 ? 'Open' : 'Claimed'}
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+          </span>
+          Open
+        </span>
+      </div>
+      <h3 className="font-display text-xl font-bold text-amber-50 leading-snug mb-5">{b.title}</h3>
+      <dl className="space-y-2.5 text-sm">
+        <div className="flex justify-between gap-4 border-b border-white/5 pb-2.5">
+          <dt className="text-amber-200/50">Reward · escrowed</dt>
+          <dd className="font-space-mono font-bold text-amber-300">{b.rewardGnot} GNOT</dd>
+        </div>
+        <div className="flex justify-between gap-4 border-b border-white/5 pb-2.5">
+          <dt className="text-amber-200/50">Posted by</dt>
+          <dd className="font-space-mono text-amber-100/80 truncate">{b.poster.slice(0, 12)}…</dd>
+        </div>
+        <div className="flex justify-between gap-4">
+          <dt className="text-amber-200/50">Claim by</dt>
+          <dd className="font-space-mono text-amber-100/80">{new Date(b.claimDeadline * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</dd>
+        </div>
+      </dl>
+      <Link href={`/bounties/${b.id}`} className="mt-6 flex items-center justify-between rounded-full bg-amber-500 hover:bg-amber-400 text-[#1c110a] font-bold py-3 px-5 transition">
+        View this bounty
+        <span>→</span>
+      </Link>
+    </div>
+  );
+}
 
 const TERMINALS: { title: string; comment: string; lines: { text: string; href?: string }[] }[] = [
   {
@@ -125,6 +212,7 @@ function TerminalCard({ t }: { t: (typeof TERMINALS)[number] }) {
 
 export default function Home() {
   const [stats, setStats] = useState<{ open: string; completed: string; escrowed: string } | null>(null);
+  const [topBounty, setTopBounty] = useState<BountyDetail | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -136,6 +224,8 @@ export default function Home() {
             completed: String(d.stats.completed),
             escrowed: `${d.stats.escrowedGnot} GNOT`,
           });
+          const top = [...d.open].sort((a, b) => b.rewardGnot - a.rewardGnot)[0];
+          if (top) setTopBounty(top);
         }
       })
       .catch(() => {
@@ -158,143 +248,172 @@ export default function Home() {
       <div className="min-h-screen tavern-wood">
         <Nav />
 
-        {/* Hero */}
+        {/* Hero — editorial, left-aligned, giant type */}
         <header className="tavern-glow relative overflow-hidden">
           {/* Ambient drifting glows so the hero feels alive, not flat. */}
-          <div aria-hidden className="pointer-events-none absolute -top-24 left-[8%] h-72 w-72 rounded-full bg-amber-500/20 blur-3xl float-slow" />
-          <div aria-hidden className="pointer-events-none absolute top-40 right-[6%] h-80 w-80 rounded-full bg-red-500/15 blur-3xl float-slow" style={{ animationDuration: '7s' }} />
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-14 text-center">
+          <div aria-hidden className="pointer-events-none absolute -top-24 left-[8%] h-72 w-72 rounded-full bg-amber-500/15 blur-3xl float-slow" />
+          <div aria-hidden className="pointer-events-none absolute top-40 right-[6%] h-80 w-80 rounded-full bg-red-500/10 blur-3xl float-slow" style={{ animationDuration: '7s' }} />
+          {/* Faint oversized Q mark on the right, desktop only. */}
+          <img aria-hidden src="/logo.png" alt="" className="pointer-events-none hidden lg:block absolute right-[6%] top-1/2 -translate-y-1/2 h-72 w-72 opacity-90 float-slow drop-shadow-[0_8px_30px_rgba(0,0,0,0.7)]" style={{ animationDuration: '6s' }} />
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16 md:pt-28 md:pb-20">
             <Reveal>
-              <p className="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-amber-300 bg-black/30 border border-amber-600/40 rounded-full px-4 py-1.5 mb-6">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
-                </span>
-                Live on Onyx Testnet
+              <p className="font-space-mono text-xs tracking-widest text-amber-500 mb-8">
+                <span className="text-amber-500">■</span> Live on Onyx Testnet
               </p>
             </Reveal>
             <Reveal delay={100}>
-              <h1 className="font-display text-5xl md:text-7xl font-black tracking-wide text-amber-50 mb-4 flex items-center justify-center gap-4">
-                <img src="/logo.png" alt="Questboard logo" className="float-slow h-12 w-12 md:h-20 md:w-20 drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]" />
-                <span className="gold-shimmer">Questboard</span>
+              <h1 className="font-display font-black text-amber-50 leading-[0.95] text-6xl md:text-8xl">
+                Post it.
+                <br />
+                Claim it.
+                <br />
+                <span className="gold-shimmer">Get paid.</span>
               </h1>
             </Reveal>
             <Reveal delay={200}>
-              <p className="text-xl md:text-2xl text-amber-100/90 mb-3">A tavern-themed bounty board on-chain</p>
-              <p className="text-base md:text-lg text-amber-200/75 max-w-2xl mx-auto mb-9">
-                Post tasks with GNOT payment. Builders claim them. Payment held in secure escrow until work is approved.
+              <p className="text-base md:text-lg text-amber-200/75 max-w-xl mt-7">
+                A tavern bounty board on Gno.land. GNOT locked in escrow until the work is approved — no middlemen, no trust needed.
               </p>
             </Reveal>
             <Reveal delay={300}>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center mb-12">
-                <Link href="/bounties" className="bg-amber-500 hover:bg-amber-400 text-[#1c110a] font-bold py-3.5 px-8 rounded-full transition shadow-lg shadow-amber-900/50 hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-amber-500/40">
+              <div className="flex flex-col sm:flex-row gap-3 mt-9">
+                <Link href="/bounties" className="bg-amber-500 hover:bg-amber-400 text-[#1c110a] font-bold py-3.5 px-8 rounded-full transition shadow-lg shadow-amber-900/50 hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-amber-500/40 text-center">
                   Browse live bounties →
                 </Link>
-                <a href="https://onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board" target="_blank" rel="noopener noreferrer" className="bg-white/10 hover:bg-white/15 text-amber-50 font-bold py-3.5 px-8 rounded-full transition border border-amber-200/30 hover:-translate-y-0.5">
+                <a href="https://onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board" target="_blank" rel="noopener noreferrer" className="bg-white/10 hover:bg-white/15 text-amber-50 font-bold py-3.5 px-8 rounded-full transition border border-amber-200/30 hover:-translate-y-0.5 text-center">
                   Open in gnoweb →
                 </a>
               </div>
             </Reveal>
             <Reveal delay={400}>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto text-left">
+              <div className="grid grid-cols-3 gap-6 max-w-2xl mt-14">
                 <StatCard label="Open bounties" value={stats ? stats.open : '…'} sub="waiting for a builder" />
                 <StatCard label="Completed" value={stats ? stats.completed : '…'} sub="paid out from escrow" />
                 <StatCard label="Total escrowed" value={stats ? stats.escrowed : '…'} sub="held by the board realm" />
               </div>
-            </Reveal>
-            <Reveal delay={500}>
-              <a href="#features" className="inline-flex flex-col items-center gap-1 mt-10 text-xs font-semibold tracking-widest uppercase text-amber-200/50 hover:text-amber-200 transition">
-                Scroll for live bounties
-                <span className="animate-bounce text-base leading-none">↓</span>
-              </a>
             </Reveal>
           </div>
         </header>
 
         {/* Live board preview */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <h2 className="font-display text-3xl md:text-4xl font-bold text-amber-50 mb-2 text-center">🎯 Open Bounties — live from the chain</h2>
-          <p className="text-amber-200/70 text-center max-w-2xl mx-auto mb-8">
-            Read straight from the deployed realm on Onyx. No fake numbers — when the board is empty, it says so.
-          </p>
+          <Reveal>
+            <p className="font-space-mono text-xs tracking-widest text-amber-500 mb-4">
+              <span className="text-amber-500">■</span> Live from the chain
+            </p>
+            <h2 className="font-display text-4xl md:text-6xl font-black text-amber-50 mb-3">
+              Open bounties<span className="text-amber-500">.</span>
+            </h2>
+            <p className="text-amber-200/70 max-w-2xl mb-10">
+              Read straight from the deployed realm on Onyx. No fake numbers — when the board is empty, it says so.
+            </p>
+          </Reveal>
           <LiveBoard />
-          <div className="text-center mt-8">
+          <div className="mt-10">
             <Link href="/bounties" className="inline-block bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 px-8 rounded-full transition shadow-lg shadow-amber-900/40">
               View all bounties →
             </Link>
           </div>
         </section>
 
-        {/* Features */}
-        <section id="features" className="py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* How it works — sticky scroll, pixel numbers morph 1 → 4 */}
+        <HowItWorksScroll />
+
+        {/* Big statement + live bounty card */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+          <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
             <Reveal>
-              <p className="text-center text-xs font-bold tracking-[0.25em] uppercase text-amber-400/80 mb-3">Why Questboard</p>
-              <h2 className="font-display text-3xl md:text-4xl font-bold text-amber-50 mb-10 text-center">What the tavern offers</h2>
+              <p className="font-space-mono text-xs tracking-widest text-amber-500 mb-6">
+                <span className="text-amber-500">■</span> One claim
+              </p>
+              <h2 className="font-display font-black text-amber-50 leading-[1.02] text-5xl md:text-7xl">
+                One bounty.
+                <br />
+                One builder.
+                <br />
+                <span className="text-amber-500">One payout.</span>
+              </h2>
+              <p className="text-amber-200/70 text-base md:text-lg leading-relaxed max-w-md mt-6">
+                A live bounty, read from the board right now. One task, one worker, one escrow that only opens on approval.
+              </p>
             </Reveal>
-            <div className="grid md:grid-cols-3 gap-5">
-              {FEATURES.map((f, i) => (
-                <Reveal key={f.title} delay={i * 90}>
-                  <Tilt>
-                    <div className="group relative overflow-hidden bg-[#241811] border border-amber-800/40 rounded-2xl p-6 shadow-lg shadow-black/30 hover:border-amber-400/70 hover:-translate-y-1.5 hover:shadow-[0_16px_40px_rgba(0,0,0,0.5)] transition h-full">
-                      {/* Sheen sweep on hover */}
-                      <span aria-hidden className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-amber-200/10 to-transparent" />
-                      <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500/25 to-red-500/15 ring-1 ring-amber-500/30 text-2xl shadow-[0_0_20px_rgba(245,158,11,0.15)] group-hover:shadow-[0_0_28px_rgba(245,158,11,0.35)] transition">
-                        {f.icon}
-                      </div>
-                      <h3 className="font-display text-xl font-bold text-amber-50 mb-2">{f.title}</h3>
-                      <p className="text-amber-200/75 text-sm leading-relaxed">{f.text}</p>
-                    </div>
-                  </Tilt>
-                </Reveal>
-              ))}
-            </div>
+            <Reveal delay={150}>{topBounty ? <FeaturedBountyCard b={topBounty} /> : <div className="bg-[#111010] border border-white/10 rounded-2xl p-6 text-amber-200/50 text-sm">Loading the live bounty…</div>}</Reveal>
           </div>
         </section>
 
-        {/* How it works — animated flow, step 1 → 4 */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <Reveal>
-            <p className="text-center text-xs font-bold tracking-[0.25em] uppercase text-amber-400/80 mb-3">The flow</p>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-amber-50 mb-2 text-center">How It Works</h2>
-            <p className="text-amber-200/70 text-center max-w-xl mx-auto mb-10">
-              From post to paid — four steps, one escrow, zero middlemen.
-            </p>
-          </Reveal>
-          <div className="relative max-w-5xl mx-auto">
-            {/* Connector line + traveling dot: horizontal on desktop … */}
-            <div aria-hidden className="hidden md:block absolute top-[50px] left-[12.5%] right-[12.5%] h-0.5 bg-amber-800/40">
-              <span className="flow-dot-x absolute top-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full bg-amber-300 shadow-[0_0_14px_rgba(252,211,77,0.9)]" />
-            </div>
-            {/* … vertical on phones, running through the badges. */}
-            <div aria-hidden className="md:hidden absolute left-[46px] top-10 bottom-10 w-0.5 bg-amber-800/40">
-              <span className="flow-dot-y absolute left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full bg-amber-300 shadow-[0_0_14px_rgba(252,211,77,0.9)]" />
-            </div>
-            <div className="relative grid md:grid-cols-4 gap-5">
-              {STEPS.map((s, i) => (
-                <Reveal key={s.n} delay={i * 150}>
-                  <div className="flex md:flex-col gap-5 md:gap-0 items-start md:items-center md:text-center bg-[#1c110a] border border-amber-800/30 rounded-2xl p-6 h-full hover:border-amber-500/60 hover:-translate-y-1 transition">
-                    <div
-                      className="pulse-ring relative z-10 bg-amber-500 text-[#1c110a] rounded-full w-11 h-11 md:w-[52px] md:h-[52px] flex items-center justify-center shrink-0 font-display font-black text-lg"
-                      style={{ animationDelay: `${i * 0.6}s` }}
-                    >
-                      {s.n}
+        {/* Two ways in */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+          <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+            <Reveal>
+              <p className="font-space-mono text-xs tracking-widest text-amber-500 mb-6">
+                <span className="text-amber-500">■</span> Two ways in
+              </p>
+              <h2 className="font-display font-black text-amber-50 leading-[1.02] text-5xl md:text-7xl">
+                Post a bounty,
+                <br />
+                <span className="text-amber-500">or claim one.</span>
+              </h2>
+              <p className="text-amber-200/70 text-base md:text-lg leading-relaxed max-w-md mt-6">
+                Post with GNOT locked in escrow — or pick an open bounty and start building. Either way, the board settles it on-chain.
+              </p>
+              <div className="inline-flex rounded-full border border-amber-500/40 overflow-hidden mt-8">
+                <Link href="/bounties" className="bg-amber-500 hover:bg-amber-400 text-[#1c110a] font-bold py-3 px-6 text-sm transition">
+                  Post a bounty
+                </Link>
+                <Link href="/bounties" className="bg-transparent hover:bg-white/5 text-amber-100 font-bold py-3 px-6 text-sm transition">
+                  Claim a bounty
+                </Link>
+              </div>
+              <p className="mt-6">
+                <Link href="/bounties" className="font-space-mono text-sm text-amber-300 hover:text-amber-200 underline underline-offset-4">
+                  Open the board →
+                </Link>
+              </p>
+            </Reveal>
+            <Reveal delay={150}>
+              {topBounty ? (
+                <div className="bg-[#111010] border border-white/10 rounded-2xl p-6 shadow-2xl shadow-black/60">
+                  <h3 className="font-display text-xl font-bold text-amber-50 leading-snug mb-5">{topBounty.title}</h3>
+                  <div className="grid grid-cols-2 gap-3 mb-5">
+                    <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-center">
+                      <p className="font-space-mono text-[11px] tracking-widest uppercase text-amber-200/60">Poster</p>
+                      <p className="font-space-mono text-sm font-bold text-amber-100 mt-1 truncate">{topBounty.poster.slice(0, 10)}…</p>
                     </div>
-                    <div className="md:mt-4">
-                      <h3 className="text-lg font-bold text-amber-50 mb-1">{s.title}</h3>
-                      <p className="text-amber-200/75 text-sm leading-relaxed">{s.text}</p>
+                    <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-center">
+                      <p className="font-space-mono text-[11px] tracking-widest uppercase text-amber-200/60">Builder</p>
+                      <p className="font-space-mono text-sm font-bold text-amber-100 mt-1">{topBounty.worker ? `${topBounty.worker.slice(0, 10)}…` : 'Open slot'}</p>
                     </div>
                   </div>
-                </Reveal>
-              ))}
-            </div>
+                  <div className="flex justify-between gap-4 text-sm border-b border-white/5 pb-3 mb-3">
+                    <span className="text-amber-200/50">Escrowed reward</span>
+                    <span className="font-space-mono font-bold text-amber-300">{topBounty.rewardGnot} GNOT</span>
+                  </div>
+                  <Link href={`/bounties/${topBounty.id}`} className="flex items-center justify-center gap-2 rounded-full bg-amber-500 hover:bg-amber-400 text-[#1c110a] font-bold py-3 px-5 transition">
+                    Claim this bounty →
+                  </Link>
+                  <div className="flex justify-between mt-5 font-space-mono text-[11px] tracking-widest uppercase text-amber-200/40">
+                    <span className="text-amber-400">Post</span>
+                    <span className="text-amber-400">Claim</span>
+                    <span>Submit</span>
+                    <span>Approve</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-[#111010] border border-white/10 rounded-2xl p-6 text-amber-200/50 text-sm">Loading the live bounty…</div>
+              )}
+            </Reveal>
           </div>
         </section>
 
         {/* CTA — three mac-style terminal windows, one per step */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
           <Reveal>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-amber-50 mb-4">Ready to Start?</h2>
+            <p className="font-space-mono text-xs tracking-widest text-amber-500 mb-4">
+              <span className="text-amber-500">■</span> Deploy
+            </p>
+            <h2 className="font-display text-4xl md:text-6xl font-black text-amber-50 mb-3">
+              Ready to start<span className="text-amber-500">.</span>
+            </h2>
             <p className="text-lg text-amber-200/75 mb-10">Deploy to Gno.land Onyx testnet in minutes</p>
           </Reveal>
           <div className="grid md:grid-cols-3 gap-5 max-w-5xl mx-auto text-left mb-10">

@@ -1,4 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+/* Press Start 2P self-hosted so the pixel numbers render even when
+   Google Fonts is unreachable (offline, blocked, etc.). OFL licensed. */
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/press-start-2p.woff2') format('woff2');
+}
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -19,7 +29,7 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #17100b;
+  background-color: #0d0b09;
   color: #fef3c7;
 }
 
@@ -45,15 +55,16 @@ pre {
 /* Warm radial glow behind the hero, like lamplight in a tavern. */
 .tavern-glow {
   background:
-    radial-gradient(ellipse 60% 50% at 50% 0%, rgba(245, 158, 11, 0.22), transparent 70%),
-    linear-gradient(to bottom right, #3b1d0d, #7c2d12 55%, #991b1b);
+    radial-gradient(ellipse 60% 50% at 20% 0%, rgba(245, 158, 11, 0.16), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 90% 100%, rgba(153, 27, 27, 0.12), transparent 70%),
+    linear-gradient(to bottom, #0d0b09, #141009);
 }
 
 /* Dark wood panels for the lower sections. */
 .tavern-wood {
   background:
-    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(245, 158, 11, 0.07), transparent 70%),
-    linear-gradient(to bottom, #1c110a, #17100b);
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(245, 158, 11, 0.05), transparent 70%),
+    linear-gradient(to bottom, #100d08, #0d0b09);
 }
 
 .gold-text {
@@ -61,6 +72,52 @@ pre {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* ---- Pixel numbers + mono labels (editorial How It Works) ---- */
+.font-pixel {
+  font-family: 'Press Start 2P', monospace;
+}
+.font-space-mono {
+  font-family: 'Space Mono', ui-monospace, monospace;
+}
+
+/* Stepped pixel-in: the big number flickers in like a display switching. */
+@keyframes pixel-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.07);
+    filter: blur(2px);
+  }
+  40% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  60% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.pixel-in {
+  animation: pixel-in 0.5s steps(6, end) both;
+}
+
+/* Step word slides up as the number switches. */
+@keyframes word-in {
+  0% {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.word-in {
+  animation: word-in 0.45s ease both;
 }
 
 /* ---- Scroll-reveal (driven by the Reveal component) ---- */
