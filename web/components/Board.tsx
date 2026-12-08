@@ -16,7 +16,7 @@ export function Nav({ active }: { active?: 'bounties' | 'leaderboard' }) {
     <nav className="sticky top-0 z-50 bg-[#17100b]/90 backdrop-blur-md border-b border-amber-800/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex justify-between items-center">
         <a href="/" className="flex items-center gap-2.5">
-          <span className="text-2xl leading-none">🍺</span>
+          <img src="/logo.png" alt="Questboard logo" className="h-9 w-9 drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]" />
           <span className="font-display text-xl font-bold tracking-wide text-amber-100">Questboard</span>
         </a>
         <div className="flex items-center gap-5">
@@ -94,7 +94,7 @@ export function BountyCard({ b }: { b: BountyRow }) {
 export function EmptyBoard({ note }: { note: string }) {
   return (
     <div className="bg-[#241811] border border-dashed border-amber-800/60 rounded-2xl p-10 text-center">
-      <div className="text-4xl mb-3">🍻</div>
+      <img src="/logo.png" alt="Questboard logo" className="h-16 w-16 mx-auto mb-4 opacity-90" />
       <p className="text-amber-100 font-semibold mb-1">The tavern is quiet…</p>
       <p className="text-amber-200/70 text-sm">{note}</p>
     </div>

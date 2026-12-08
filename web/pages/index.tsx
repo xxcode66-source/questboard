@@ -113,8 +113,9 @@ export default function Home() {
               </span>
               Live on Onyx Testnet
             </p>
-            <h1 className="font-display text-6xl md:text-7xl font-black tracking-wide text-amber-50 mb-4">
-              🎪 <span className="gold-text">Questboard</span>
+            <h1 className="font-display text-6xl md:text-7xl font-black tracking-wide text-amber-50 mb-4 flex items-center justify-center gap-4">
+              <img src="/logo.png" alt="Questboard logo" className="h-16 w-16 md:h-20 md:w-20 drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]" />
+              <span className="gold-text">Questboard</span>
             </h1>
             <p className="text-xl md:text-2xl text-amber-100/90 mb-3">A tavern-themed bounty board on-chain</p>
             <p className="text-base md:text-lg text-amber-200/75 max-w-2xl mx-auto mb-9">
