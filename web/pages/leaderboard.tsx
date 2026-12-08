@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { fetchBoard, parseLeaderboard, type LeaderRow } from '../lib/board';
-import { Nav, Footer, EmptyBoard, LeaderboardTable } from '../components/Board';
+import { Nav, Footer, EmptyBoard, LeaderboardTable, Pager, paginate } from '../components/Board';
 
 export default function Leaderboard() {
   const [rows, setRows] = useState<LeaderRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     let cancelled = false;
@@ -50,7 +51,12 @@ export default function Leaderboard() {
           {rows !== null && rows.length === 0 && (
             <EmptyBoard note="No builders on the board yet — complete a bounty to take the top spot." />
           )}
-          {rows !== null && rows.length > 0 && <LeaderboardTable rows={rows} />}
+          {rows !== null && rows.length > 0 && (
+            <>
+              <LeaderboardTable rows={paginate(rows, page)} />
+              <Pager page={page} total={rows.length} onPage={setPage} />
+            </>
+          )}
         </main>
         <Footer />
       </div>

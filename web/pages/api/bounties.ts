@@ -130,10 +130,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return;
     }
     const [openDump, claimedDump, submittedDump, paidDump, statsDump] = await Promise.all([
-      qeval(`${REALM}.ListOpen(20)`),
-      qeval(`${REALM}.ListByStatus(1, 20)`),
-      qeval(`${REALM}.ListByStatus(2, 20)`),
-      qeval(`${REALM}.ListByStatus(3, 20)`),
+      qeval(`${REALM}.ListOpen(50)`),
+      qeval(`${REALM}.ListByStatus(1, 50)`),
+      qeval(`${REALM}.ListByStatus(2, 50)`),
+      qeval(`${REALM}.ListByStatus(3, 50)`),
       qeval(`${REALM}.GetStats()`),
     ]);
     const inProgress = [...parseBounties(claimedDump), ...parseBounties(submittedDump)].sort((a, b) =>

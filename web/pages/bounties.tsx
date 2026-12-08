@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Head from 'next/head';
 import { fetchBoard, fetchBounties, parseBounties, type BountyDetail, type BountyRow } from '../lib/board';
-import { Nav, Footer, BountyCard, BountyDetailCard, EmptyBoard, SkeletonCard } from '../components/Board';
+import { Nav, Footer, BountyCard, BountyDetailCard, EmptyBoard, SkeletonCard, Pager, paginate } from '../components/Board';
 import PostBountyForm from '../components/PostBountyForm';
 
 const REALM = 'gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board';
@@ -57,6 +57,16 @@ export default function Bounties() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortKey>('newest');
+  const [openPage, setOpenPage] = useState(1);
+  const [progPage, setProgPage] = useState(1);
+  const [donePage, setDonePage] = useState(1);
+
+  // New search/sort starts back at page 1.
+  useEffect(() => {
+    setOpenPage(1);
+    setProgPage(1);
+    setDonePage(1);
+  }, [query, sort]);
 
   const load = useCallback(() => {
     fetchBounties()
@@ -150,18 +160,24 @@ export default function Bounties() {
             <EmptyBoard note={query ? `No bounties match "${query}".` : 'No open bounties right now — the demo bounty was completed and paid on-chain. Post the next one above.'} />
           )}
           {openShown !== null && openShown.length > 0 && (
-            <div className="grid md:grid-cols-2 gap-4">
-              {openShown.map((b) => (
-                <BountyDetailCard key={b.id} b={b} />
-              ))}
-            </div>
+            <>
+              <div className="grid md:grid-cols-2 gap-4">
+                {paginate(openShown, openPage).map((b) => (
+                  <BountyDetailCard key={b.id} b={b} />
+                ))}
+              </div>
+              <Pager page={openPage} total={openShown.length} onPage={setOpenPage} />
+            </>
           )}
           {legacyOpenShown !== null && legacyOpenShown.length > 0 && (
-            <div className="grid md:grid-cols-2 gap-4">
-              {legacyOpenShown.map((b, i) => (
-                <BountyCard key={i} b={b} />
-              ))}
-            </div>
+            <>
+              <div className="grid md:grid-cols-2 gap-4">
+                {paginate(legacyOpenShown, openPage).map((b, i) => (
+                  <BountyCard key={i} b={b} />
+                ))}
+              </div>
+              <Pager page={openPage} total={legacyOpenShown.length} onPage={setOpenPage} />
+            </>
           )}
 
           <h2 className="font-display text-2xl md:text-3xl font-bold text-amber-50 mt-14 mb-5">🔨 In progress</h2>
@@ -175,11 +191,14 @@ export default function Bounties() {
             <p className="text-amber-200/60 text-sm">{query ? `No in-progress bounties match "${query}".` : 'Nothing being worked on right now — claim an open bounty above.'}</p>
           )}
           {inProgressShown !== null && inProgressShown.length > 0 && (
-            <div className="grid md:grid-cols-2 gap-4">
-              {inProgressShown.map((b) => (
-                <BountyDetailCard key={b.id} b={b} />
-              ))}
-            </div>
+            <>
+              <div className="grid md:grid-cols-2 gap-4">
+                {paginate(inProgressShown, progPage).map((b) => (
+                  <BountyDetailCard key={b.id} b={b} />
+                ))}
+              </div>
+              <Pager page={progPage} total={inProgressShown.length} onPage={setProgPage} />
+            </>
           )}
 
           <h2 className="font-display text-2xl md:text-3xl font-bold text-amber-50 mt-14 mb-5">✅ Recently completed</h2>
@@ -190,18 +209,24 @@ export default function Bounties() {
           )}
           {doneShown !== null && doneShown.length === 0 && <p className="text-amber-200/60 text-sm">{query ? `No completed bounties match "${query}".` : 'Nothing completed yet.'}</p>}
           {doneShown !== null && doneShown.length > 0 && (
-            <div className="grid md:grid-cols-2 gap-4">
-              {doneShown.map((b) => (
-                <BountyDetailCard key={b.id} b={b} />
-              ))}
-            </div>
+            <>
+              <div className="grid md:grid-cols-2 gap-4">
+                {paginate(doneShown, donePage).map((b) => (
+                  <BountyDetailCard key={b.id} b={b} />
+                ))}
+              </div>
+              <Pager page={donePage} total={doneShown.length} onPage={setDonePage} />
+            </>
           )}
           {legacyDone !== null && legacyDone.length > 0 && (
-            <div className="grid md:grid-cols-2 gap-4">
-              {legacyDone.map((b, i) => (
-                <BountyCard key={i} b={b} />
-              ))}
-            </div>
+            <>
+              <div className="grid md:grid-cols-2 gap-4">
+                {paginate(legacyDone, donePage).map((b, i) => (
+                  <BountyCard key={i} b={b} />
+                ))}
+              </div>
+              <Pager page={donePage} total={legacyDone.length} onPage={setDonePage} />
+            </>
           )}
 
           <h2 className="font-display text-2xl md:text-3xl font-bold text-amber-50 mt-16 mb-3">🛠 How to work on a bounty</h2>

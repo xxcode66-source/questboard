@@ -63,9 +63,11 @@ only checks valid input + exactly one ugnot coin, no allowlist), so every
 address has a public profile at `/profile/<g1-address>` (stats: posted,
 completed, earned, paid out; sections: Working on now, Posted bounties,
 Completed work) plus a `/profile` page for the connected wallet with an
-address lookup. Leaderboard builders link to their profiles. The spinning
-3D GNOT coins in the hero were removed at Axell's request (8 Dec ~21:13
-WIB); the floating logo + card tilt remain.
+address lookup. Leaderboard builders link to their profiles. Every list is paginated at
+10 per page (open / in-progress / completed on the board page, the three
+sections on profile pages, and the leaderboard); the board API now reads
+up to 50 bounties per status from the chain so later pages have data.
+The homepage still shows a 6-bounty preview with a View-all link.
 
 **End-to-end test on-chain (verified on gnoweb):** bounty `b000001`
 ("Demo: perbaiki typo di README", 1 GNOT) went Post → Claim → Submit →

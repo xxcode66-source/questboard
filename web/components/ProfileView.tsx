@@ -1,10 +1,13 @@
-import React from 'react';
-import { BountyDetailCard, EmptyBoard, SkeletonCard } from './Board';
+import React, { useState } from 'react';
+import { BountyDetailCard, EmptyBoard, SkeletonCard, Pager, paginate } from './Board';
 import type { ProfileData } from '../lib/board';
 
 /** Shared profile view: stats + the three bounty lists. */
 export default function ProfileView({ profile, isOwn }: { profile: ProfileData; isOwn: boolean }) {
   const who = isOwn ? 'You' : 'This builder';
+  const [workPage, setWorkPage] = useState(1);
+  const [postedPage, setPostedPage] = useState(1);
+  const [donePage, setDonePage] = useState(1);
   return (
     <>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10">
@@ -30,33 +33,46 @@ export default function ProfileView({ profile, isOwn }: { profile: ProfileData; 
       {profile.workingOn.length === 0 ? (
         <p className="text-amber-200/60 text-sm mb-10">{isOwn ? 'You have no claimed bounties in progress — claim one from the board.' : 'No claimed bounties in progress right now.'}</p>
       ) : (
-        <div className="grid md:grid-cols-2 gap-4 mb-10">
-          {profile.workingOn.map((b) => (
-            <BountyDetailCard key={b.id} b={b} />
-          ))}
-        </div>
+        <>
+          <div className="grid md:grid-cols-2 gap-4 mb-10">
+            {paginate(profile.workingOn, workPage).map((b) => (
+              <BountyDetailCard key={b.id} b={b} />
+            ))}
+          </div>
+          <div className="mb-10 -mt-5">
+            <Pager page={workPage} total={profile.workingOn.length} onPage={setWorkPage} />
+          </div>
+        </>
       )}
 
       <h2 className="font-display text-2xl md:text-3xl font-bold text-amber-50 mb-5">📝 Posted bounties</h2>
       {profile.postedBounties.length === 0 ? (
         <p className="text-amber-200/60 text-sm mb-10">{who} {isOwn ? 'have' : 'has'} not posted any bounties yet.</p>
       ) : (
-        <div className="grid md:grid-cols-2 gap-4 mb-10">
-          {profile.postedBounties.map((b) => (
-            <BountyDetailCard key={b.id} b={b} />
-          ))}
-        </div>
+        <>
+          <div className="grid md:grid-cols-2 gap-4 mb-10">
+            {paginate(profile.postedBounties, postedPage).map((b) => (
+              <BountyDetailCard key={b.id} b={b} />
+            ))}
+          </div>
+          <div className="mb-10 -mt-5">
+            <Pager page={postedPage} total={profile.postedBounties.length} onPage={setPostedPage} />
+          </div>
+        </>
       )}
 
       <h2 className="font-display text-2xl md:text-3xl font-bold text-amber-50 mb-5">✅ Completed work</h2>
       {profile.completedBounties.length === 0 ? (
         <p className="text-amber-200/60 text-sm">{who} {isOwn ? 'have' : 'has'} no completed or submitted work yet.</p>
       ) : (
-        <div className="grid md:grid-cols-2 gap-4">
-          {profile.completedBounties.map((b) => (
-            <BountyDetailCard key={b.id} b={b} />
-          ))}
-        </div>
+        <>
+          <div className="grid md:grid-cols-2 gap-4">
+            {paginate(profile.completedBounties, donePage).map((b) => (
+              <BountyDetailCard key={b.id} b={b} />
+            ))}
+          </div>
+          <Pager page={donePage} total={profile.completedBounties.length} onPage={setDonePage} />
+        </>
       )}
     </>
   );

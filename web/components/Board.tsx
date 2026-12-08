@@ -2,6 +2,38 @@ import React, { useEffect, useState } from 'react';
 import { GNOWEB_URL, REALM_PATH, SITE_URL, formatDeadline, formatRemaining, shortAddr, type BountyDetail, type BountyRow, type LeaderRow } from '../lib/board';
 import { WalletButton } from './Wallet';
 
+/** Slice a list to one page (10 items per page everywhere). */
+export function paginate<T>(list: T[], page: number, perPage = 10): T[] {
+  return list.slice((page - 1) * perPage, page * perPage);
+}
+
+/** Prev / Next pager. Hidden when everything fits on one page. */
+export function Pager({ page, total, onPage }: { page: number; total: number; onPage: (p: number) => void }) {
+  const pages = Math.max(1, Math.ceil(total / 10));
+  if (pages <= 1) return null;
+  return (
+    <div className="flex items-center gap-3 mt-5">
+      <button
+        disabled={page <= 1}
+        onClick={() => onPage(page - 1)}
+        className="text-sm font-bold bg-black/40 border border-amber-800/50 text-amber-200 hover:text-amber-100 disabled:opacity-40 px-4 py-2 rounded-full transition"
+      >
+        ← Prev
+      </button>
+      <span className="text-sm text-amber-200/70">
+        Page {page} of {pages} · {total} total
+      </span>
+      <button
+        disabled={page >= pages}
+        onClick={() => onPage(page + 1)}
+        className="text-sm font-bold bg-black/40 border border-amber-800/50 text-amber-200 hover:text-amber-100 disabled:opacity-40 px-4 py-2 rounded-full transition"
+      >
+        Next →
+      </button>
+    </div>
+  );
+}
+
 /** Ticking clock for countdowns (updates every 30s). */
 export function useNow(intervalMs = 30000): number {
   const [now, setNow] = useState(() => Date.now());

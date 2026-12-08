@@ -54,7 +54,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
     const [dump, claimedDump] = await Promise.all([
       qeval(`${REALM}.GetProfile("${addr}")`),
-      qeval(`${REALM}.ListByStatus(1, 20)`),
+      qeval(`${REALM}.ListByStatus(1, 50)`),
     ]);
     // Profile header comes first in the dump, so the first two plain
     // ints are Posted/Completed and the first two int64s are
