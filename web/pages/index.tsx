@@ -115,19 +115,6 @@ export default function Home() {
         {/* Hero */}
         <header className="tavern-glow">
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-14 text-center">
-            {/* Spinning 3D GNOT coins flanking the hero on wide screens. */}
-            <div className="hidden lg:block absolute left-10 top-24 coin-scene" aria-hidden="true">
-              <div className="coin-3d relative h-24 w-24">
-                <div className="coin-face font-display text-5xl font-black text-[#1c110a]">G</div>
-                <div className="coin-face coin-back font-display text-sm font-bold tracking-widest text-[#1c110a]">GNOT</div>
-              </div>
-            </div>
-            <div className="hidden lg:block absolute right-10 top-24 coin-scene" aria-hidden="true">
-              <div className="coin-3d relative h-24 w-24" style={{ animationDelay: '-3.5s' }}>
-                <div className="coin-face font-display text-5xl font-black text-[#1c110a]">G</div>
-                <div className="coin-face coin-back font-display text-sm font-bold tracking-widest text-[#1c110a]">GNOT</div>
-              </div>
-            </div>
             <p className="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-amber-300 bg-black/30 border border-amber-600/40 rounded-full px-4 py-1.5 mb-6">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />

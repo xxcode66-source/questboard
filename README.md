@@ -58,6 +58,14 @@ exposes the remaining actions: Cancel (poster, open bounty), Release
 bounty — refund poster, or pay worker if already submitted). Rejection
 reasons are shown on the detail page. A Telegram notifier script lives in
 `~/workspace/questboard-telegram/` (needs a bot token + channel to go live).
+Builder profiles: anyone can post a bounty (permissionless — PostBounty
+only checks valid input + exactly one ugnot coin, no allowlist), so every
+address has a public profile at `/profile/<g1-address>` (stats: posted,
+completed, earned, paid out; sections: Working on now, Posted bounties,
+Completed work) plus a `/profile` page for the connected wallet with an
+address lookup. Leaderboard builders link to their profiles. The spinning
+3D GNOT coins in the hero were removed at Axell's request (8 Dec ~21:13
+WIB); the floating logo + card tilt remain.
 
 **End-to-end test on-chain (verified on gnoweb):** bounty `b000001`
 ("Demo: perbaiki typo di README", 1 GNOT) went Post → Claim → Submit →

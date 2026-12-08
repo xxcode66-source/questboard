@@ -55,7 +55,7 @@ async function qeval(expr: string): Promise<string> {
 // ("Title" string),("Desc" string),(1000000 int64),("worker" string),
 // ("https://..." string),("note" string),("" string),
 // (0 gno.land/p/.../escrow.Status),(1796731860 int64),...},...] ...)
-function parseBounties(dump: string): BountyDetail[] {
+export function parseBounties(dump: string): BountyDetail[] {
   const out: BountyDetail[] = [];
   for (const chunk of dump.split('(struct{').slice(1)) {
     const strings: string[] = [];

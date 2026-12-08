@@ -148,6 +148,23 @@ export async function fetchBounty(id: string): Promise<BountiesResponse> {
   return (await r.json()) as BountiesResponse;
 }
 
+// Builder profile from /api/profile (qeval GetProfile + claimed list).
+export interface ProfileData {
+  address: string;
+  posted: number;
+  completed: number;
+  earnedGnot: number;
+  paidOutGnot: number;
+  postedBounties: BountyDetail[];
+  completedBounties: BountyDetail[];
+  workingOn: BountyDetail[];
+}
+
+export async function fetchProfile(addr: string): Promise<{ ok: boolean; profile?: ProfileData; error?: string }> {
+  const r = await fetch(`/api/profile?addr=${encodeURIComponent(addr)}`);
+  return (await r.json()) as { ok: boolean; profile?: ProfileData; error?: string };
+}
+
 export function formatDeadline(unixSeconds: number): string {
   if (!unixSeconds) return '—';
   return new Date(unixSeconds * 1000).toLocaleDateString('en-US', {

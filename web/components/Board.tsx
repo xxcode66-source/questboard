@@ -37,7 +37,7 @@ export function Tilt({ children, max = 7 }: { children: React.ReactNode; max?: n
   );
 }
 
-export function Nav({ active }: { active?: 'bounties' | 'leaderboard' }) {
+export function Nav({ active }: { active?: 'bounties' | 'leaderboard' | 'profile' }) {
   const link = (href: string, label: string, isActive?: boolean) => (
     <a
       href={href}
@@ -65,6 +65,7 @@ export function Nav({ active }: { active?: 'bounties' | 'leaderboard' }) {
           </span>
           {link('/bounties', 'Bounties', active === 'bounties')}
           {link('/leaderboard', 'Leaderboard', active === 'leaderboard')}
+          {link('/profile', 'Profile', active === 'profile')}
           <WalletButton />
         </div>
       </div>
@@ -235,9 +236,11 @@ export function LeaderboardTable({ rows }: { rows: LeaderRow[] }) {
             <tr key={r.rank} className="border-b border-amber-800/20 last:border-0 hover:bg-amber-900/20 transition">
               <td className="px-5 py-4 text-lg">{MEDAL[r.rank - 1] ?? `#${r.rank}`}</td>
               <td className="px-5 py-4">
-                <code className="text-amber-100 text-sm" title={r.builder}>
-                  {shortAddr(r.builder)}
-                </code>
+                <a href={`/profile/${r.builder}`} title={r.builder} className="hover:underline">
+                  <code className="text-amber-100 text-sm">
+                    {shortAddr(r.builder)}
+                  </code>
+                </a>
               </td>
               <td className="px-5 py-4 text-right text-amber-100 font-semibold">{r.completed}</td>
               <td className="px-5 py-4 text-right font-display font-bold gold-text">{r.earned}</td>
