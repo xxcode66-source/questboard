@@ -50,6 +50,7 @@ function filterAndSort(list: BountyDetail[], query: string, sort: SortKey): Boun
 
 export default function Bounties() {
   const [open, setOpen] = useState<BountyDetail[] | null>(null);
+  const [inProgress, setInProgress] = useState<BountyDetail[] | null>(null);
   const [done, setDone] = useState<BountyDetail[] | null>(null);
   const [legacyOpen, setLegacyOpen] = useState<BountyRow[] | null>(null);
   const [legacyDone, setLegacyDone] = useState<BountyRow[] | null>(null);
@@ -62,6 +63,7 @@ export default function Bounties() {
       .then((d) => {
         if (d.ok && d.open && d.paid) {
           setOpen(d.open);
+          setInProgress(d.inProgress ?? []);
           setDone(d.paid);
           setError(null);
         } else {
@@ -83,6 +85,10 @@ export default function Bounties() {
   }, [load]);
 
   const openShown = useMemo(() => (open ? filterAndSort(open, query, sort) : null), [open, query, sort]);
+  const inProgressShown = useMemo(
+    () => (inProgress ? filterAndSort(inProgress, query, sort) : null),
+    [inProgress, query, sort],
+  );
   const doneShown = useMemo(() => (done ? filterAndSort(done, query, sort) : null), [done, query, sort]);
   const legacyOpenShown = useMemo(
     () =>
@@ -154,6 +160,24 @@ export default function Bounties() {
             <div className="grid md:grid-cols-2 gap-4">
               {legacyOpenShown.map((b, i) => (
                 <BountyCard key={i} b={b} />
+              ))}
+            </div>
+          )}
+
+          <h2 className="font-display text-2xl md:text-3xl font-bold text-amber-50 mt-14 mb-5">🔨 In progress</h2>
+          <p className="text-amber-200/60 text-sm mb-5 -mt-2">Claimed or submitted — a builder is on it right now.</p>
+          {inProgress === null && !error && (
+            <div className="grid md:grid-cols-2 gap-4">
+              <SkeletonCard />
+            </div>
+          )}
+          {inProgressShown !== null && inProgressShown.length === 0 && (
+            <p className="text-amber-200/60 text-sm">{query ? `No in-progress bounties match "${query}".` : 'Nothing being worked on right now — claim an open bounty above.'}</p>
+          )}
+          {inProgressShown !== null && inProgressShown.length > 0 && (
+            <div className="grid md:grid-cols-2 gap-4">
+              {inProgressShown.map((b) => (
+                <BountyDetailCard key={b.id} b={b} />
               ))}
             </div>
           )}

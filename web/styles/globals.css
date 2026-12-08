@@ -62,3 +62,53 @@ pre {
   background-clip: text;
   color: transparent;
 }
+
+/* ---- 3D hero: spinning GNOT coin + floating logo ---- */
+.coin-scene {
+  perspective: 800px;
+}
+.coin-3d {
+  transform-style: preserve-3d;
+  animation: coin-spin 7s linear infinite;
+}
+.coin-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: radial-gradient(circle at 35% 30%, #fde68a, #f59e0b 55%, #b45309);
+  border: 3px solid #fcd34d;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 0 0 3px rgba(120, 53, 15, 0.35);
+}
+.coin-back {
+  transform: rotateY(180deg);
+}
+@keyframes coin-spin {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+.float-slow {
+  animation: float-y 5s ease-in-out infinite;
+}
+/* Mouse-follow 3D tilt (driven inline by the Tilt component). */
+.tilt-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+}

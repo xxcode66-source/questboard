@@ -24,6 +24,7 @@ export interface BountyDetail {
   worker: string;
   submissionUrl: string;
   submissionNote: string;
+  rejectionReason: string;
   status: number; // 0 open, 1 claimed, 2 submitted, 3 paid, 4 cancelled, 5 expired
   createdAt: number; // unix seconds
   claimDeadline: number; // unix seconds
@@ -78,6 +79,8 @@ function parseBounties(dump: string): BountyDetail[] {
       worker: strings[4] || '',
       submissionUrl: strings[5] || '',
       submissionNote: strings[6] || '',
+      // 8th string in the dump is RejectionReason ("" when never rejected).
+      rejectionReason: strings[7] || '',
       status: parseInt(sm[1], 10),
       createdAt: ints[1],
       claimDeadline: ints[2],
@@ -126,15 +129,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       res.status(200).json({ ok: true, bounty: found[0] });
       return;
     }
-    const [openDump, paidDump, statsDump] = await Promise.all([
+    const [openDump, claimedDump, submittedDump, paidDump, statsDump] = await Promise.all([
       qeval(`${REALM}.ListOpen(20)`),
+      qeval(`${REALM}.ListByStatus(1, 20)`),
+      qeval(`${REALM}.ListByStatus(2, 20)`),
       qeval(`${REALM}.ListByStatus(3, 20)`),
       qeval(`${REALM}.GetStats()`),
     ]);
+    const inProgress = [...parseBounties(claimedDump), ...parseBounties(submittedDump)].sort((a, b) =>
+      a.id < b.id ? 1 : -1,
+    );
     res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=60');
     res.status(200).json({
       ok: true,
       open: parseBounties(openDump),
+      inProgress,
       paid: parseBounties(paidDump),
       stats: parseStats(statsDump),
     });

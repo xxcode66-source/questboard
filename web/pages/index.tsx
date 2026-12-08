@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { fetchBounties, type BountyDetail } from '../lib/board';
-import { Nav, Footer, BountyDetailCard, EmptyBoard, SkeletonCard } from '../components/Board';
+import { Nav, Footer, BountyDetailCard, EmptyBoard, SkeletonCard, Tilt } from '../components/Board';
 
 function StatCard({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
@@ -35,9 +35,10 @@ function LiveBoard() {
   }, []);
 
   return (
-    <div className="max-w-3xl mx-auto">
+    <div className="max-w-7xl mx-auto">
       {bounties === null && !error && (
-        <div className="grid gap-4">
+        <div className="grid md:grid-cols-2 gap-4">
+          <SkeletonCard />
           <SkeletonCard />
         </div>
       )}
@@ -48,9 +49,11 @@ function LiveBoard() {
         <EmptyBoard note="No open bounties right now — the demo bounty was completed and paid on-chain. Post the next one with gnokey." />
       )}
       {bounties !== null && bounties.length > 0 && (
-        <div className="grid gap-4">
-          {bounties.slice(0, 5).map((b) => (
-            <BountyDetailCard key={b.id} b={b} />
+        <div className="grid md:grid-cols-2 gap-4">
+          {bounties.slice(0, 6).map((b) => (
+            <Tilt key={b.id}>
+              <BountyDetailCard b={b} />
+            </Tilt>
           ))}
         </div>
       )}
@@ -111,7 +114,20 @@ export default function Home() {
 
         {/* Hero */}
         <header className="tavern-glow">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-14 text-center">
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-14 text-center">
+            {/* Spinning 3D GNOT coins flanking the hero on wide screens. */}
+            <div className="hidden lg:block absolute left-10 top-24 coin-scene" aria-hidden="true">
+              <div className="coin-3d relative h-24 w-24">
+                <div className="coin-face font-display text-5xl font-black text-[#1c110a]">G</div>
+                <div className="coin-face coin-back font-display text-sm font-bold tracking-widest text-[#1c110a]">GNOT</div>
+              </div>
+            </div>
+            <div className="hidden lg:block absolute right-10 top-24 coin-scene" aria-hidden="true">
+              <div className="coin-3d relative h-24 w-24" style={{ animationDelay: '-3.5s' }}>
+                <div className="coin-face font-display text-5xl font-black text-[#1c110a]">G</div>
+                <div className="coin-face coin-back font-display text-sm font-bold tracking-widest text-[#1c110a]">GNOT</div>
+              </div>
+            </div>
             <p className="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-amber-300 bg-black/30 border border-amber-600/40 rounded-full px-4 py-1.5 mb-6">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -120,7 +136,7 @@ export default function Home() {
               Live on Onyx Testnet
             </p>
             <h1 className="font-display text-6xl md:text-7xl font-black tracking-wide text-amber-50 mb-4 flex items-center justify-center gap-4">
-              <img src="/logo.png" alt="Questboard logo" className="h-16 w-16 md:h-20 md:w-20 drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]" />
+              <img src="/logo.png" alt="Questboard logo" className="float-slow h-16 w-16 md:h-20 md:w-20 drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]" />
               <span className="gold-text">Questboard</span>
             </h1>
             <p className="text-xl md:text-2xl text-amber-100/90 mb-3">A tavern-themed bounty board on-chain</p>
@@ -163,11 +179,13 @@ export default function Home() {
             <h2 className="font-display text-3xl md:text-4xl font-bold text-amber-50 mb-10 text-center">What the tavern offers</h2>
             <div className="grid md:grid-cols-3 gap-5">
               {FEATURES.map((f) => (
-                <div key={f.title} className="bg-[#241811] border border-amber-800/40 rounded-2xl p-6 shadow-lg shadow-black/30 hover:border-amber-500/60 hover:-translate-y-1 transition">
-                  <div className="text-4xl mb-4">{f.icon}</div>
-                  <h3 className="font-display text-xl font-bold text-amber-50 mb-2">{f.title}</h3>
-                  <p className="text-amber-200/75 text-sm leading-relaxed">{f.text}</p>
-                </div>
+                <Tilt key={f.title}>
+                  <div className="bg-[#241811] border border-amber-800/40 rounded-2xl p-6 shadow-lg shadow-black/30 hover:border-amber-500/60 hover:-translate-y-1 transition h-full">
+                    <div className="text-4xl mb-4">{f.icon}</div>
+                    <h3 className="font-display text-xl font-bold text-amber-50 mb-2">{f.title}</h3>
+                    <p className="text-amber-200/75 text-sm leading-relaxed">{f.text}</p>
+                  </div>
+                </Tilt>
               ))}
             </div>
           </div>

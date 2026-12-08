@@ -48,7 +48,16 @@ address — the same convention every other Gnome Tavern project uses.
 **Website:** https://questboard-eight-sepia.vercel.app/ — live board with search/sort,
 per-bounty detail pages, live claim countdowns, and Adena wallet actions
 (connect in the top bar, then post, claim, submit, approve/reject from the
-site; gnokey commands still work as an alternative).
+site; gnokey commands still work as an alternative). The homepage shows the
+top 6 open bounties in a 2-column grid with spinning 3D GNOT coins and
+mouse-tilt cards. Every card has a Share to X link, the board has an
+"In progress" section for claimed/submitted bounties, the post form offers
+one-tap templates (Design / Docs / Audit / Video), and the detail page
+exposes the remaining actions: Cancel (poster, open bounty), Release
+(worker gives up a claimed bounty), and Expire (anyone settles an overdue
+bounty — refund poster, or pay worker if already submitted). Rejection
+reasons are shown on the detail page. A Telegram notifier script lives in
+`~/workspace/questboard-telegram/` (needs a bot token + channel to go live).
 
 **End-to-end test on-chain (verified on gnoweb):** bounty `b000001`
 ("Demo: perbaiki typo di README", 1 GNOT) went Post → Claim → Submit →

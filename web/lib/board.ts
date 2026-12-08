@@ -11,6 +11,7 @@
 export const REALM_PATH =
   'gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board';
 export const GNOWEB_URL = `https://onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board`;
+export const SITE_URL = 'https://questboard-eight-sepia.vercel.app';
 
 export interface BoardResponse {
   ok: boolean;
@@ -120,6 +121,7 @@ export interface BountyDetail {
   worker: string;
   submissionUrl: string;
   submissionNote: string;
+  rejectionReason: string;
   status: number;
   createdAt: number; // unix seconds
   claimDeadline: number;
@@ -129,6 +131,7 @@ export interface BountyDetail {
 export interface BountiesResponse {
   ok: boolean;
   open?: BountyDetail[];
+  inProgress?: BountyDetail[];
   paid?: BountyDetail[];
   bounty?: BountyDetail;
   stats?: { posted: number; completed: number; paidGnot: number; escrowedGnot: number };

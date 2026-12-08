@@ -41,6 +41,8 @@ export default function BountyDetailPage() {
   const [submitUrl, setSubmitUrl] = useState('');
   const [submitNote, setSubmitNote] = useState('');
   const [rejectReason, setRejectReason] = useState('');
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [confirmRelease, setConfirmRelease] = useState(false);
 
   const load = useCallback(() => {
     if (!id) return;
@@ -74,6 +76,11 @@ export default function BountyDetailPage() {
 
   const isPoster = !!address && !!b && address === b.poster;
   const isWorker = !!address && !!b && address === b.worker;
+
+  // Expiry (ClaimExpired): anyone may settle an overdue bounty.
+  const nowSec = now / 1000;
+  const claimOverdue = !!b && (b.status === 0 || b.status === 1) && nowSec > b.claimDeadline;
+  const reviewOverdue = !!b && b.status === 2 && nowSec > b.reviewDeadline;
 
   const steps = [
     { label: 'Posted', done: true, active: b?.status === 0 },
@@ -135,6 +142,11 @@ export default function BountyDetailPage() {
                       {b.submissionNote && <span className="block text-amber-200/75 mt-1">“{b.submissionNote}”</span>}
                     </p>
                   )}
+                  {b.rejectionReason && (
+                    <p className="mt-5 text-sm text-red-300 bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3">
+                      Last rejection: “{b.rejectionReason}”
+                    </p>
+                  )}
                   <p className="mt-5 text-sm">
                     <a href={`${GNOWEB_URL}:bounty/${b.id}`} target="_blank" rel="noopener noreferrer" className="text-amber-200/70 hover:text-amber-100 underline">
                       View this bounty on gnoweb ↗
@@ -175,7 +187,23 @@ export default function BountyDetailPage() {
                 {address && b.status === 0 && (
                   <>
                     {isPoster ? (
-                      <p className="text-amber-200/75 text-sm">This is your bounty — you can&apos;t claim your own. Wait for a builder to claim it, or cancel it with gnokey.</p>
+                      <>
+                        <p className="text-amber-200/75 text-sm mb-4">This is your bounty — you can&apos;t claim your own. Wait for a builder to claim it, or cancel it: the {b.rewardGnot} GNOT escrow comes back to you.</p>
+                        <button
+                          disabled={busy !== null}
+                          onClick={() => {
+                            if (!confirmCancel) {
+                              setConfirmCancel(true);
+                              return;
+                            }
+                            setConfirmCancel(false);
+                            void run('cancel', () => callBoard(address, 'Cancel', [b.id]));
+                          }}
+                          className="text-sm font-bold bg-red-500/90 text-white hover:bg-red-500 disabled:opacity-60 px-5 py-2.5 rounded-full transition"
+                        >
+                          {busy === 'cancel' ? 'Waiting for Adena…' : confirmCancel ? 'Click again to confirm cancel' : 'Cancel bounty'}
+                        </button>
+                      </>
                     ) : (
                       <>
                         <p className="text-amber-200/75 text-sm mb-4">Claim it and the 7-day clock starts. Finish the work, then submit your proof link here.</p>
@@ -214,6 +242,21 @@ export default function BountyDetailPage() {
                         >
                           {busy === 'submit' ? 'Waiting for Adena…' : 'Submit work'}
                         </button>
+                        <button
+                          disabled={busy !== null}
+                          onClick={() => {
+                            if (!confirmRelease) {
+                              setConfirmRelease(true);
+                              return;
+                            }
+                            setConfirmRelease(false);
+                            void run('release', () => callBoard(address, 'Release', [b.id]));
+                          }}
+                          className="text-sm font-bold bg-black/40 border border-amber-800/50 text-amber-200 hover:text-amber-100 disabled:opacity-60 px-5 py-2.5 rounded-full transition ml-3"
+                        >
+                          {busy === 'release' ? 'Waiting for Adena…' : confirmRelease ? 'Click again to give it up' : 'Give up this bounty'}
+                        </button>
+                        <p className="text-xs text-amber-200/50 mt-3">Giving up re-opens the bounty for someone else — no penalty.</p>
                       </>
                     ) : (
                       <p className="text-amber-200/75 text-sm">Claimed by <code className="text-amber-100" title={b.worker}>{shortAddr(b.worker)}</code> — waiting for their submission.</p>
@@ -260,6 +303,22 @@ export default function BountyDetailPage() {
                 )}
                 {address && (b.status === 4 || b.status === 5) && (
                   <p className="text-amber-200/75 text-sm">This bounty is {STATUS_LABEL[b.status].toLowerCase()} — no further actions.</p>
+                )}
+                {address && (claimOverdue || reviewOverdue) && (
+                  <div className="mt-5 bg-amber-500/10 border border-amber-500/30 rounded-xl p-4">
+                    <p className="text-amber-200/85 text-sm mb-3">
+                      {reviewOverdue
+                        ? 'The review deadline has passed. Anyone can settle this bounty — the escrow pays the worker (approval by silence).'
+                        : 'The claim deadline has passed. Anyone can settle this bounty — the escrow refunds the poster.'}
+                    </p>
+                    <button
+                      disabled={busy !== null}
+                      onClick={() => void run('expire', () => callBoard(address, 'ClaimExpired', [b.id]))}
+                      className="text-sm font-bold bg-amber-500 text-[#1c110a] hover:bg-amber-400 disabled:opacity-60 px-5 py-2.5 rounded-full transition"
+                    >
+                      {busy === 'expire' ? 'Waiting for Adena…' : reviewOverdue ? 'Expire bounty — pay worker' : 'Expire bounty — refund poster'}
+                    </button>
+                  </div>
                 )}
                 <TxStatus hashHex={txHash} error={txError} />
                 {address && (

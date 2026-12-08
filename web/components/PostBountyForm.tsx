@@ -4,6 +4,45 @@ import { useWallet } from './Wallet';
 
 const TAG_RE = /^[a-z0-9-]+$/;
 
+/** One-tap starting points — the poster edits the text before posting. */
+const TEMPLATES = [
+  {
+    label: '🎨 Design',
+    title: 'Design an OG banner for Questboard',
+    description: 'Design a 1200x630 OG/social banner in the tavern theme with the Q logo. Submit the image link.',
+    tags: 'design,branding',
+    reward: '5',
+    claimDays: '14',
+  },
+  {
+    label: '📝 Docs',
+    title: 'Write a Questboard tutorial for new builders',
+    description:
+      'Write a step-by-step tutorial (README or blog post) showing how to post a bounty, claim it, submit work, and get paid on Questboard. Submit the published link.',
+    tags: 'docs,tutorial',
+    reward: '10',
+    claimDays: '14',
+  },
+  {
+    label: '🔍 Audit',
+    title: 'Security review of the escrow contract',
+    description:
+      'Read p/questboard/escrow in the repo and report one concrete improvement (bug, gas saving, or edge case) as a GitHub issue or PR. Submit the link.',
+    tags: 'audit,review',
+    reward: '10',
+    claimDays: '14',
+  },
+  {
+    label: '🎬 Video',
+    title: 'Record a 60-second video walkthrough of the board',
+    description:
+      'Record a short screen walkthrough of the live board: open bounties, a bounty detail page, and the leaderboard. Submit the video link.',
+    tags: 'video,demo',
+    reward: '8',
+    claimDays: '14',
+  },
+];
+
 /** Post a bounty from the website with the connected Adena wallet. */
 export default function PostBountyForm({ onPosted }: { onPosted: () => void }) {
   const { address, balanceGnot, connect } = useWallet();
@@ -17,6 +56,15 @@ export default function PostBountyForm({ onPosted }: { onPosted: () => void }) {
   const [busy, setBusy] = useState(false);
   const [txHash, setTxHash] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  function applyTemplate(t: (typeof TEMPLATES)[number]) {
+    setTitle(t.title);
+    setDescription(t.description);
+    setTags(t.tags);
+    setReward(t.reward);
+    setClaimDays(t.claimDays);
+    setError(null);
+  }
 
   function validate(): string | null {
     if (title.trim().length < 3 || title.trim().length > 80) return 'Title must be 3–80 characters.';
@@ -95,6 +143,20 @@ export default function PostBountyForm({ onPosted }: { onPosted: () => void }) {
               <button onClick={() => void connect()} className="font-bold text-amber-300 underline">Connect Wallet</button>
             </p>
           )}
+          <div>
+            <p className="text-xs text-amber-200/70 mb-2">Start from a template — edit anything before posting:</p>
+            <div className="flex flex-wrap gap-2">
+              {TEMPLATES.map((t) => (
+                <button
+                  key={t.label}
+                  onClick={() => applyTemplate(t)}
+                  className="text-xs font-bold bg-black/40 border border-amber-800/50 text-amber-200 hover:text-amber-100 hover:border-amber-500/60 px-3 py-1.5 rounded-full transition"
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
           <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title — e.g. Translate README to Bahasa Indonesia" className={inputCls} maxLength={80} />
           <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description — what exactly needs to be done, and what counts as finished?" rows={4} className={inputCls} maxLength={1000} />
           <div className="grid sm:grid-cols-2 gap-4">

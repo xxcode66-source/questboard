@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { GNOWEB_URL, REALM_PATH, formatDeadline, formatRemaining, shortAddr, type BountyDetail, type BountyRow, type LeaderRow } from '../lib/board';
+import { GNOWEB_URL, REALM_PATH, SITE_URL, formatDeadline, formatRemaining, shortAddr, type BountyDetail, type BountyRow, type LeaderRow } from '../lib/board';
 import { WalletButton } from './Wallet';
 
 /** Ticking clock for countdowns (updates every 30s). */
@@ -10,6 +10,31 @@ export function useNow(intervalMs = 30000): number {
     return () => clearInterval(t);
   }, [intervalMs]);
   return now;
+}
+
+/** Mouse-follow 3D tilt wrapper: the card leans toward the cursor. */
+export function Tilt({ children, max = 7 }: { children: React.ReactNode; max?: number }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const onMove = (e: React.MouseEvent) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    setTilt({ rx: -py * max, ry: px * max });
+  };
+  return (
+    <div
+      ref={ref}
+      className="tilt-card h-full"
+      onMouseMove={onMove}
+      onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
+      style={{ transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`, transition: 'transform 0.15s ease-out' }}
+    >
+      {children}
+    </div>
+  );
 }
 
 export function Nav({ active }: { active?: 'bounties' | 'leaderboard' }) {
@@ -114,7 +139,7 @@ export function BountyDetailCard({ b }: { b: BountyDetail }) {
   const remaining = formatRemaining(deadline, now);
   const urgent = !paid && deadline * 1000 - now < 24 * 3600 * 1000;
   return (
-    <article className="bg-[#241811] border border-amber-800/40 rounded-2xl p-5 shadow-lg shadow-black/30 hover:border-amber-500/60 hover:-translate-y-0.5 transition flex flex-col">
+    <article className="bg-[#241811] border border-amber-800/40 rounded-2xl p-5 shadow-lg shadow-black/30 hover:border-amber-500/60 hover:-translate-y-0.5 transition flex flex-col h-full">
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-lg font-semibold text-amber-50 leading-snug">{b.title}</h3>
         <span
@@ -166,6 +191,15 @@ export function BountyDetailCard({ b }: { b: BountyDetail }) {
             Submission ↗
           </a>
         )}
+        <a
+          href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`💰 ${b.rewardGnot} GNOT bounty: ${b.title} — Questboard on Gno.land`)}&url=${encodeURIComponent(`${SITE_URL}/bounties/${b.id}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-sm text-sky-300 hover:text-sky-200"
+          title="Share this bounty on X"
+        >
+          Share to X ↗
+        </a>
         <span className="ml-auto text-xs text-amber-200/40">{b.id}</span>
       </div>
     </article>
