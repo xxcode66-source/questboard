@@ -246,7 +246,7 @@ export default function Bounties() {
             ))}
           </div>
           <p className="text-amber-200/60 text-sm mt-6">
-            Realm: <code className="text-amber-200/80">{REALM}</code> · Each call costs gas (~0.1 GNOT fee) plus a small storage fee. Claim within 7 days or the bounty expires and the poster is refunded.
+            Realm: <code className="text-amber-200/80 break-all">{REALM}</code> · Each call costs gas (~0.1 GNOT fee) plus a small storage fee. Claim within 7 days or the bounty expires and the poster is refunded.
           </p>
         </main>
         <Footer />

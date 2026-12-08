@@ -115,7 +115,7 @@ export default function BountyDetailPage() {
               </div>
 
               {/* Timeline */}
-              <div className="flex items-center gap-2 mt-6">
+              <div className="flex flex-wrap items-center gap-2 mt-6">
                 {steps.map((s, i) => (
                   <React.Fragment key={s.label}>
                     <span

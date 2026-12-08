@@ -86,12 +86,13 @@ export function Nav({ active }: { active?: 'bounties' | 'leaderboard' | 'profile
   );
   return (
     <nav className="sticky top-0 z-50 bg-[#17100b]/90 backdrop-blur-md border-b border-amber-800/50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex justify-between items-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <Link href="/" className="flex items-center gap-2.5">
           <img src="/logo.png" alt="Questboard logo" className="h-9 w-9 drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]" />
           <span className="font-display text-xl font-bold tracking-wide text-amber-100">Questboard</span>
         </Link>
-        <div className="flex items-center gap-5">
+        {/* Links sit on their own row on phones so the bar never overflows. */}
+        <div className="order-3 w-full sm:order-none sm:w-auto flex items-center gap-4 sm:gap-5">
           <span className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -102,8 +103,8 @@ export function Nav({ active }: { active?: 'bounties' | 'leaderboard' | 'profile
           {link('/bounties', 'Bounties', active === 'bounties')}
           {link('/leaderboard', 'Leaderboard', active === 'leaderboard')}
           {link('/profile', 'Profile', active === 'profile')}
-          <WalletButton />
         </div>
+        <WalletButton />
       </div>
     </nav>
   );

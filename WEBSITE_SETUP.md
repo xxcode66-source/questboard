@@ -31,7 +31,7 @@ from `web/next.config.js`.)
 
 - `/` — landing page (no hardcoded stats; links to the live board)
 - `/bounties` — open bounties, read live from gnoweb
-  (`https://gnoweb.onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board:open`)
+  (`https://onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board:open`)
 - `/leaderboard` — leaderboard, read live from gnoweb
 
 If the realm is not deployed yet, `/bounties` and `/leaderboard` show

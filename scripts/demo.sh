@@ -28,7 +28,7 @@ fi
 
 echo "== 3. Live realm check =="
 curl -fsS -o /dev/null -w "gnoweb: %{http_code}\n" \
-  "https://gnoweb.onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board" \
-  || echo "gnoweb: unreachable or realm not deployed yet (deploy first: bash scripts/deploy.sh <key> onyx-1 https://rpc.onyx.testnets.gno.land:443 questboard)"
+  "https://onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board" \
+  || echo "gnoweb: unreachable or realm not deployed yet (deploy first: bash scripts/deploy.sh <key>)"
 
 echo "Demo checks done."

@@ -123,8 +123,8 @@ export default function Home() {
               </span>
               Live on Onyx Testnet
             </p>
-            <h1 className="font-display text-6xl md:text-7xl font-black tracking-wide text-amber-50 mb-4 flex items-center justify-center gap-4">
-              <img src="/logo.png" alt="Questboard logo" className="float-slow h-16 w-16 md:h-20 md:w-20 drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]" />
+            <h1 className="font-display text-5xl md:text-7xl font-black tracking-wide text-amber-50 mb-4 flex items-center justify-center gap-4">
+              <img src="/logo.png" alt="Questboard logo" className="float-slow h-12 w-12 md:h-20 md:w-20 drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]" />
               <span className="gold-text">Questboard</span>
             </h1>
             <p className="text-xl md:text-2xl text-amber-100/90 mb-3">A tavern-themed bounty board on-chain</p>
@@ -204,7 +204,8 @@ export default function Home() {
 {`# Get testnet GNOT
 Visit https://faucet.gno.land
 
-# Deploy (namespace defaults to your address)
+# Deploy (namespace defaults to the live deployment's address;
+# pass your own address as $4 if you deploy with a different key)
 bash scripts/deploy.sh mykey onyx-1 \\
   "https://rpc.onyx.testnets.gno.land:443"
 

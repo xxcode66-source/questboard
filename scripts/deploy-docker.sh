@@ -66,4 +66,4 @@ done
 
 echo ""
 echo "🎉 Deployment complete!"
-echo "Visit: https://gnoweb.onyx.testnets.gno.land/r/$NAMESPACE/questboard/board"
+echo "Visit: https://onyx.testnets.gno.land/r/$NAMESPACE/questboard/board"

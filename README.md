@@ -5,7 +5,7 @@ escrow, claim it, submit work, and get paid on approval. Built for the
 **Gnome Tavern Hackathon** (Gno.land, hosted on DoraHacks).
 
 - **Realm (live target):** `gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board` on Onyx testnet —
-  https://gnoweb.onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board
+  https://onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board
 - **Escrow package:** `gno.land/p/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/escrow`
 - **Web (landing + live board pages):** `web/` (Next.js 14, static)
 - **Hackathon:** submit by **2026-12-18 08:00 WIB** (01:00 UTC) — see
@@ -139,7 +139,9 @@ bash scripts/demo.sh   # tests + web build + live gnoweb check, no keys needed
 
 ```bash
 gnokey add mykey            # then fund it at https://faucet.gno.land
-bash scripts/deploy.sh mykey onyx-1 https://rpc.onyx.testnets.gno.land:443 questboard
+bash scripts/deploy.sh mykey
+# Deploying with a different key? Pass your own address as $4:
+#   bash scripts/deploy.sh mykey onyx-1 https://rpc.onyx.testnets.gno.land:443 <your-address>
 ```
 
 Deploy order matters: escrow first, then board. The scripts never ask
