@@ -48,9 +48,17 @@ address — the same convention every other Gnome Tavern project uses.
 **Website:** https://questboard-eight-sepia.vercel.app/ — live board with search/sort,
 per-bounty detail pages, live claim countdowns, and Adena wallet actions
 (connect in the top bar, then post, claim, submit, approve/reject from the
-site; gnokey commands still work as an alternative). The homepage shows the
-top 6 open bounties in a 2-column grid with a floating logo and
-mouse-tilt cards (the spinning 3D GNOT coins were removed 2026-12-08). Every card has a Share to X link, the board has an
+site; gnokey commands still work as an alternative). The homepage is an
+editorial dark design (near-black `#0d0b09`, gold accent, giant left-aligned
+Cinzel type, Space Mono `■` labels, pixel numbers in Press Start 2P):
+hero "Post it. / Claim it. / Get paid." with a floating Q logo and minimal
+top-border stats, a live 6-bounty preview (2-column grid, mouse-tilt cards),
+a sticky-scroll How It Works section (400vh; pixel numbers flicker through
+1 Post. 2 Claim. 3 Submit. 4 Paid. with progress bars + a 0x/04 counter),
+"One bounty. One builder. One payout." and "Post a bounty, or claim one."
+sections (each with a live bounty card), and a 3-terminal-Mac CTA. The old
+6-card features grid and the 2×2 How It Works are gone; the spinning 3D
+GNOT coins were removed 2026-12-08. Every card has a Share to X link, the board has an
 "In progress" section for claimed/submitted bounties, the post form offers
 one-tap templates (Design / Docs / Audit / Video), and the detail page
 exposes the remaining actions: Cancel (poster, open bounty), Release

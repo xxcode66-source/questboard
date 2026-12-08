@@ -16,7 +16,9 @@ Next.js 14 web frontend for the Questboard bounty board on Gno.land
 - Public builder profiles (`/profile/<address>`) with posted /
   completed / earned / paid-out stats and per-section pagination,
   plus a leaderboard.
-- Share to X on every bounty card; tavern theme with the Q logo.
+- Share to X on every bounty card; editorial dark theme (near-black
+  `#0d0b09`, gold accent, Cinzel headlines, Space Mono labels, Press
+  Start 2P pixel numbers, self-hosted latin woff2) with the Q logo.
 - Mobile verified: no horizontal overflow at 390 px.
 
 ## Setup
@@ -52,7 +54,7 @@ hosting.
 web/
 ├── pages/
 │   ├── _app.tsx            # App wrapper + WalletProvider
-│   ├── index.tsx           # Homepage (hero + 6-bounty preview)
+│   ├── index.tsx           # Homepage (editorial hero + 6-bounty preview + sticky-scroll How It Works + statement sections + terminal CTA)
 │   ├── bounties.tsx        # Board: search/sort/sections/post form
 │   ├── bounties/[id].tsx   # Bounty detail + wallet actions
 │   ├── leaderboard.tsx     # Builder leaderboard
@@ -70,7 +72,7 @@ web/
 ├── lib/
 │   ├── board.ts            # Realm constants, parsers, fetchers
 │   └── adena.ts            # Adena wallet (connect, callBoard)
-├── styles/globals.css      # Tailwind + tavern theme + 3D helpers
+├── styles/globals.css      # Tailwind + editorial theme + motion helpers (reveal, pixel-in, word-in, page-in, tilt, shimmer)
 ├── public/
 │   ├── logo.png            # Q logo
 │   └── favicon.ico

@@ -8,7 +8,9 @@ Tavern-themed bounty board on Gno.land (Gnome Tavern Hackathon).
   + `escrow_test.gno` — **15 tests, all passing** (Gno v1.8.1).
 - `r/questboard/board/` — board realm (`board.gno`, Gno v1.8 API)
   + `board_test.gno` — **13 tests, all passing** (Gno v1.8.1).
-- `web/` — Next.js 14: homepage (6-bounty preview), `/bounties`
+- `web/` — Next.js 14: editorial homepage (giant left-aligned hero,
+  live 6-bounty preview, sticky-scroll How It Works with pixel numbers,
+  live-bounty statement sections, 3-terminal CTA), `/bounties`
   (search/sort/pagination + post form), `/bounties/[id]` (detail +
   Adena wallet actions), `/leaderboard`, `/profile` + `/profile/[addr]`.
   Live chain reads via server-side `/api/*` (vm/qeval), gnoweb Render

@@ -34,7 +34,10 @@ from `web/next.config.js`.)
 
 ## Pages
 
-- `/` — landing page (live stats + 6-bounty preview, no hardcoded numbers)
+- `/` — editorial landing page: giant left-aligned hero ("Post it. /
+  Claim it. / Get paid."), live 6-bounty preview, sticky-scroll How It
+  Works with pixel numbers, live-bounty statement sections, 3-terminal
+  CTA — no hardcoded numbers
 - `/bounties` — open / in-progress / completed, read live from the
   realm via server-side `/api/bounties` (vm/qeval); search, sort,
   pagination, post form
