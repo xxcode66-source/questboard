@@ -7,7 +7,7 @@ escrow, claim it, submit work, and get paid on approval. Built for the
 - **Realm (live target):** `gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board` on Onyx testnet —
   https://onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board
 - **Escrow package:** `gno.land/p/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/escrow`
-- **Web (landing + live board pages):** `web/` (Next.js 14, static)
+- **Web (landing + live board pages):** `web/` (Next.js 14, server-rendered with API routes)
 - **Hackathon:** submit by **2026-12-18 08:00 WIB** (01:00 UTC) — see
   `docs/SUBMISSION.md`
 
@@ -19,7 +19,7 @@ escrow, claim it, submit work, and get paid on approval. Built for the
 | `gno test ./r/questboard/board/` | **13/13 PASS** (Gno v1.8.1) |
 | `gno fmt -diff` | clean |
 | `gno lint` | clean |
-| Web `npm run build` | **PASS**, 6 routes: `/`, `/bounties`, `/bounties/[id]`, `/leaderboard`, `/404`, `/_app` |
+| Web `npm run build` | **PASS**, 11 routes: `/`, `/bounties`, `/bounties/[id]`, `/leaderboard`, `/profile`, `/profile/[addr]`, `/api/board`, `/api/bounties`, `/api/profile`, `/404`, `/_app` |
 | Live Onyx deployment | **✅ LIVE** — see below |
 | Website (Vercel) | **✅ LIVE** — https://questboard-eight-sepia.vercel.app/ |
 
@@ -49,15 +49,15 @@ address — the same convention every other Gnome Tavern project uses.
 per-bounty detail pages, live claim countdowns, and Adena wallet actions
 (connect in the top bar, then post, claim, submit, approve/reject from the
 site; gnokey commands still work as an alternative). The homepage shows the
-top 6 open bounties in a 2-column grid with spinning 3D GNOT coins and
-mouse-tilt cards. Every card has a Share to X link, the board has an
+top 6 open bounties in a 2-column grid with a floating logo and
+mouse-tilt cards (the spinning 3D GNOT coins were removed 2026-12-08). Every card has a Share to X link, the board has an
 "In progress" section for claimed/submitted bounties, the post form offers
 one-tap templates (Design / Docs / Audit / Video), and the detail page
 exposes the remaining actions: Cancel (poster, open bounty), Release
 (worker gives up a claimed bounty), and Expire (anyone settles an overdue
 bounty — refund poster, or pay worker if already submitted). Rejection
-reasons are shown on the detail page. A Telegram notifier script lives in
-`~/workspace/questboard-telegram/` (needs a bot token + channel to go live).
+reasons are shown on the detail page. Telegram notifications are prepared but not live yet (watcher script
+ready; needs a bot token + channel to go live).
 Builder profiles: anyone can post a bounty (permissionless — PostBounty
 only checks valid input + exactly one ugnot coin, no allowlist), so every
 address has a public profile at `/profile/<g1-address>` (stats: posted,
@@ -79,15 +79,15 @@ Fixed with Next.js `<Link>` client-side routing + `waitForAdena` polling
 ("Demo: perbaiki typo di README", 1 GNOT) went Post → Claim → Submit →
 Approve → **Paid**. The bounty page shows Status: Paid, the worker
 (`g1ay7sa7rzmzm22uxnl8hjwwk04rv29n0va937vt`, a throwaway test key)
-received the 1 GNOT, and the leaderboard lists them. Gas used per
-call is ~18M for PostBounty and ~40M for the board deploy; use
-`-gas-wanted 20000000` for calls and `30000000`/`45000000` for the
-escrow/board deploys.
+received the 1 GNOT, and the leaderboard lists them. Gas used is
+~19–21M for PostBounty (use `-gas-wanted 25000000` — 20M fails
+simulation), ~20M for other calls, 23.5M for the escrow deploy and
+40M for the board deploy (the deploy script uses 30M/60M gas-wanted).
 
 **Gnoweb URL syntax:** Render args go after a **colon**, not a slash:
 `/r/<realm>:open`, `/r/<realm>:leaderboard`, `/r/<realm>:bounty/b000001`.
 A `/open` suffix looks for a package named `<realm>/open` and 404s.
-The web pages fetch the colon form.
+The `/api/board` fallback fetches the colon form.
 
 ## How it works
 
@@ -115,8 +115,9 @@ PostBounty (pay ≥ 1,000,000 ugnot) → Claim → SubmitWork (https link)
 ```
 p/questboard/escrow/   escrow state machine (pure package) + 15 tests
 r/questboard/board/    board realm (Gno v1.8 API) + 13 tests
-web/                   Next.js landing + /bounties + /leaderboard (live gnoweb reads)
-scripts/               deploy.sh / deploy.py / deploy-interactive.ps1 / demo.sh
+web/                   Next.js 14: board, detail, profiles, leaderboard
+                       (live chain reads via server-side /api/* qeval)
+scripts/               deploy.sh / deploy.py / deploy-interactive.ps1 / deploy-docker.sh / demo.sh
 docs/                  DECISIONS.md, SUBMISSION.md, DEMO_SCRIPT.md
 p/nt/ p/onbloc/        vendored gnolang/gno nt packages — see p/nt/README.md
                        (offline `gno test` only, never deployed)
@@ -174,11 +175,14 @@ cd web && npm install && npm run dev   # or npm run build
 
 Vercel: the root `vercel.json` builds from `web/` (`npm --prefix web run
 build`, output `web/.next`), so the project root directory stays the
-repo root. `/bounties` and `/leaderboard` read the live realm from
-gnoweb in the browser and show an honest error if the realm is not
-deployed yet or the request is blocked — no hardcoded numbers anywhere.
+repo root. Live at https://questboard-eight-sepia.vercel.app (auto-deploys
+from `main`). The pages read the live realm server-side through
+`/api/bounties` and `/api/profile` (vm/qeval), with `/api/board`
+(gnoweb Render) as fallback, and show an honest error if the realm is
+not deployed yet or the request is blocked — no hardcoded numbers
+anywhere.
 
 ## Hackathon submission
 
-See `docs/SUBMISSION.md` (checklist + what is still missing: live
-deployment, demo video, DoraHacks submit) and `docs/DEMO_SCRIPT.md`.
+See `docs/SUBMISSION.md` (checklist + what is still missing: demo-video
+upload + DoraHacks submit) and `docs/DEMO_SCRIPT.md`.

@@ -33,7 +33,7 @@ Judges are the Gno.land team.
 | Public repo | ✅ https://github.com/xxcode66-source/questboard |
 | Genuine Gno component | ✅ escrow package + board realm, Gno v1.8 API |
 | README | ✅ honest, test counts verified |
-| Demo video | ⏳ NOT YET — script in `docs/DEMO_SCRIPT.md` |
+| Demo video | ✅ RECORDED v2 (2026-12-08, 2:09.6, 1920×1080, 18.8 MB) — ⏳ NOT UPLOADED yet |
 | Short description | ⏳ write on DoraHacks submit |
 
 No working deployment / repo / real Gno = disqualified.
@@ -42,8 +42,13 @@ No working deployment / repo / real Gno = disqualified.
 
 - `gno test`: escrow 15/15, board 13/13 (Gno v1.8.1), `gno fmt` +
   `gno lint` clean.
-- Web build passes (Next.js 14, 5 routes), `/bounties` +
-  `/leaderboard` read the live realm from gnoweb.
+- Web live on Vercel (https://questboard-eight-sepia.vercel.app):
+  board, detail, profiles, leaderboard read the live realm via
+  server-side qeval (`/api/bounties`, `/api/profile`).
+- Real activity: 5 real bounties posted (b000006–b000010, 5–10 GNOT);
+  b000010 OG banner claimed + submitted by a real builder and
+  approved/paid 5 GNOT (2026-12-08 ~21:00 WIB). Board: 10 posted,
+  3 completed, 7 GNOT paid, 38 GNOT escrowed, 7 open.
 - Board rewrite to the Gno v1.8 API: `cur.Previous()`, RealmSend
   banker, `unsafe.OriginSend()` + `IsUserCall` guard, `nt/avl/v0`,
   sanitized `Render()`, `ClaimExpired`, leaderboard + profile routes.
@@ -51,6 +56,6 @@ No working deployment / repo / real Gno = disqualified.
 ## Still to do before submitting
 
 1. ~~Deploy escrow + board to Onyx~~ — ✅ done 8 Dec ~18:15 WIB, E2E tested on-chain.
-2. ~~Verify the live gnoweb page + web `/bounties` against the deployment~~ — ✅ gnoweb home + `:open`/`:leaderboard`/`:help`/`:bounty/b000001` all 200; web build passes (deploy the site to Vercel to verify `/bounties` live).
-3. Record the demo video (≤ 3 min, script in `docs/DEMO_SCRIPT.md`).
+2. ~~Verify the live gnoweb page + web `/bounties` against the deployment~~ — ✅ gnoweb home + `:open`/`:leaderboard`/`:help`/`:bounty/b000001` all 200; site live on Vercel, `/api/bounties` returns live data.
+3. Upload the demo video v2 (`~/workspace/your_files/questboard-demo-video-v2.mp4`, 2:09.6, 18.8 MB) and link it in the submission.
 4. Submit on DoraHacks with the live link, repo, video, and description.

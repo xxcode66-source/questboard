@@ -1,7 +1,9 @@
 # Questboard Website Setup
 
-Static Next.js 14 site in `web/`. No environment variables are needed:
-the gnoweb URL is hardcoded in the pages.
+Server-rendered Next.js 14 site in `web/` (API routes fetch the chain
+server-side because gnoweb sends no CORS headers). No environment
+variables are needed: the network, RPC URL, and realm paths are
+hardcoded in `web/lib/board.ts` and `web/lib/adena.ts`.
 
 ## Local
 
@@ -13,6 +15,9 @@ npm run build  # production build; must pass with full type + lint checks
 ```
 
 ## Vercel
+
+Live deployment: https://questboard-eight-sepia.vercel.app
+(auto-deploys from `main`).
 
 Connect the repo at https://vercel.com (project root = repo root).
 The root `vercel.json` already handles the layout:
@@ -29,10 +34,13 @@ from `web/next.config.js`.)
 
 ## Pages
 
-- `/` — landing page (no hardcoded stats; links to the live board)
-- `/bounties` — open bounties, read live from gnoweb
-  (`https://onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board:open`)
-- `/leaderboard` — leaderboard, read live from gnoweb
+- `/` — landing page (live stats + 6-bounty preview, no hardcoded numbers)
+- `/bounties` — open / in-progress / completed, read live from the
+  realm via server-side `/api/bounties` (vm/qeval); search, sort,
+  pagination, post form
+- `/bounties/[id]` — bounty detail + timeline + Adena wallet actions
+- `/leaderboard` — leaderboard, read live from the realm
+- `/profile`, `/profile/[addr]` — builder profiles (own + public)
 
-If the realm is not deployed yet, `/bounties` and `/leaderboard` show
-an honest error with a link to gnoweb instead of fake data.
+If the realm is not deployed yet, the pages show an honest error with
+a link to gnoweb instead of fake data.
