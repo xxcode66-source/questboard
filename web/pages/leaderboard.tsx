@@ -33,16 +33,21 @@ export default function Leaderboard() {
       <div className="min-h-screen tavern-wood">
         <Nav active="leaderboard" />
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <h1 className="font-display text-4xl md:text-5xl font-bold text-amber-50 mb-3">🏆 Leaderboard</h1>
+          <p className="font-space-mono text-xs tracking-widest text-amber-500 mb-4">
+            <span className="text-amber-500">■</span> Ranked on-chain
+          </p>
+          <h1 className="font-display text-5xl md:text-6xl font-black text-amber-50 mb-3">
+            Leaderboard<span className="text-amber-500">.</span>
+          </h1>
           <p className="text-amber-200/75 mb-10 max-w-2xl">
             Ranked by completed bounties and total GNOT earned, from on-chain reputation.
           </p>
 
           {rows === null && !error && (
-            <div className="bg-[#241811] border border-amber-800/40 rounded-2xl p-6 animate-pulse">
-              <div className="h-5 w-2/3 bg-amber-800/40 rounded mb-4" />
-              <div className="h-5 w-1/2 bg-amber-800/30 rounded mb-4" />
-              <div className="h-5 w-3/5 bg-amber-800/30 rounded" />
+            <div className="bg-[#111010] border border-white/10 rounded-2xl p-6 animate-pulse">
+              <div className="h-5 w-2/3 bg-white/10 rounded mb-4" />
+              <div className="h-5 w-1/2 bg-white/5 rounded mb-4" />
+              <div className="h-5 w-3/5 bg-white/5 rounded" />
             </div>
           )}
           {error && (

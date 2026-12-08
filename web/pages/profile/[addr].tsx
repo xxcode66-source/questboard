@@ -38,9 +38,14 @@ export default function BuilderProfile() {
         <Nav active="profile" />
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <Link href="/profile" className="text-sm text-amber-300 hover:text-amber-200">← My profile</Link>
-          <h1 className="font-display text-4xl md:text-5xl font-bold text-amber-50 mt-4 mb-3">Builder Profile</h1>
+          <p className="font-space-mono text-xs tracking-widest text-amber-500 mt-6 mb-4">
+            <span className="text-amber-500">■</span> Builder
+          </p>
+          <h1 className="font-display text-5xl md:text-6xl font-black text-amber-50 mb-3">
+            Builder profile<span className="text-amber-500">.</span>
+          </h1>
           <p className="text-amber-200/75 mb-8 max-w-2xl">
-            <code className="text-amber-100 break-all" title={addr}>{addr || '…'}</code>
+            <code className="text-amber-100 break-all font-space-mono text-sm" title={addr}>{addr || '…'}</code>
           </p>
           {!profile && !error && <ProfileSkeleton />}
           {error && <ProfileEmpty note={error} />}

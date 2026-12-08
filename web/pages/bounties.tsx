@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Head from 'next/head';
 import { fetchBoard, fetchBounties, parseBounties, type BountyDetail, type BountyRow } from '../lib/board';
-import { Nav, Footer, BountyCard, BountyDetailCard, EmptyBoard, SkeletonCard, Pager, paginate } from '../components/Board';
+import { Nav, Footer, BountyCard, BountyDetailCard, EmptyBoard, SkeletonCard, Pager, paginate, Reveal } from '../components/Board';
 import PostBountyForm from '../components/PostBountyForm';
 
 const REALM = 'gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board';
@@ -118,7 +118,12 @@ export default function Bounties() {
       <div className="min-h-screen tavern-wood">
         <Nav active="bounties" />
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <h1 className="font-display text-4xl md:text-5xl font-bold text-amber-50 mb-3">Open Bounties</h1>
+          <p className="font-space-mono text-xs tracking-widest text-amber-500 mb-4">
+            <span className="text-amber-500">■</span> Live from the chain
+          </p>
+          <h1 className="font-display text-5xl md:text-6xl font-black text-amber-50 mb-3">
+            Open bounties<span className="text-amber-500">.</span>
+          </h1>
           <p className="text-amber-200/75 mb-8 max-w-2xl">
             Live from the realm on Onyx. Each card links to its task page — open it to see the full description, poster, and deadlines, and claim it with your Adena wallet.
           </p>
@@ -130,19 +135,19 @@ export default function Bounties() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="🔍 Search bounties — e.g. README, docs, design…"
-              className="flex-1 bg-black/40 border border-amber-800/50 rounded-xl px-4 py-2.5 text-sm text-amber-100 placeholder:text-amber-200/40"
+              placeholder="Search bounties — e.g. README, docs, design…"
+              className="flex-1 bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-amber-100 placeholder:text-amber-200/40 focus:outline-none focus:border-amber-500/60 transition"
             />
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
-              className="bg-black/40 border border-amber-800/50 rounded-xl px-4 py-2.5 text-sm text-amber-100"
+              className="bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-amber-100 focus:outline-none focus:border-amber-500/60 transition"
             >
               <option value="newest">Sort: Newest</option>
               <option value="reward">Sort: Highest reward</option>
               <option value="ending">Sort: Ending soonest</option>
             </select>
-            <button onClick={load} className="text-sm font-bold bg-black/40 border border-amber-800/50 text-amber-200 hover:text-amber-100 px-4 py-2.5 rounded-xl transition">
+            <button onClick={load} className="text-sm font-bold bg-black/40 border border-white/10 text-amber-200 hover:text-amber-100 hover:border-amber-500/50 px-4 py-2.5 rounded-xl transition duration-300">
               ↻ Refresh
             </button>
           </div>
@@ -162,8 +167,10 @@ export default function Bounties() {
           {openShown !== null && openShown.length > 0 && (
             <>
               <div className="grid md:grid-cols-2 gap-4">
-                {paginate(openShown, openPage).map((b) => (
-                  <BountyDetailCard key={b.id} b={b} />
+                {paginate(openShown, openPage).map((b, i) => (
+                  <Reveal key={b.id} delay={(i % 10) * 60} className="h-full">
+                    <BountyDetailCard b={b} />
+                  </Reveal>
                 ))}
               </div>
               <Pager page={openPage} total={openShown.length} onPage={setOpenPage} />
@@ -180,8 +187,13 @@ export default function Bounties() {
             </>
           )}
 
-          <h2 className="font-display text-2xl md:text-3xl font-bold text-amber-50 mt-14 mb-5">🔨 In progress</h2>
-          <p className="text-amber-200/60 text-sm mb-5 -mt-2">Claimed or submitted — a builder is on it right now.</p>
+          <p className="font-space-mono text-xs tracking-widest text-amber-500 mt-14 mb-3">
+            <span className="text-amber-500">■</span> Being worked on
+          </p>
+          <h2 className="font-display text-3xl md:text-4xl font-black text-amber-50 mb-2">
+            In progress<span className="text-amber-500">.</span>
+          </h2>
+          <p className="text-amber-200/60 text-sm mb-6">Claimed or submitted — a builder is on it right now.</p>
           {inProgress === null && !error && (
             <div className="grid md:grid-cols-2 gap-4">
               <SkeletonCard />
@@ -193,15 +205,22 @@ export default function Bounties() {
           {inProgressShown !== null && inProgressShown.length > 0 && (
             <>
               <div className="grid md:grid-cols-2 gap-4">
-                {paginate(inProgressShown, progPage).map((b) => (
-                  <BountyDetailCard key={b.id} b={b} />
+                {paginate(inProgressShown, progPage).map((b, i) => (
+                  <Reveal key={b.id} delay={(i % 10) * 60} className="h-full">
+                    <BountyDetailCard b={b} />
+                  </Reveal>
                 ))}
               </div>
               <Pager page={progPage} total={inProgressShown.length} onPage={setProgPage} />
             </>
           )}
 
-          <h2 className="font-display text-2xl md:text-3xl font-bold text-amber-50 mt-14 mb-5">✅ Recently completed</h2>
+          <p className="font-space-mono text-xs tracking-widest text-amber-500 mt-14 mb-3">
+            <span className="text-amber-500">■</span> Paid out
+          </p>
+          <h2 className="font-display text-3xl md:text-4xl font-black text-amber-50 mb-6">
+            Recently completed<span className="text-amber-500">.</span>
+          </h2>
           {done === null && legacyDone === null && !error && (
             <div className="grid md:grid-cols-2 gap-4">
               <SkeletonCard />
@@ -211,8 +230,10 @@ export default function Bounties() {
           {doneShown !== null && doneShown.length > 0 && (
             <>
               <div className="grid md:grid-cols-2 gap-4">
-                {paginate(doneShown, donePage).map((b) => (
-                  <BountyDetailCard key={b.id} b={b} />
+                {paginate(doneShown, donePage).map((b, i) => (
+                  <Reveal key={b.id} delay={(i % 10) * 60} className="h-full">
+                    <BountyDetailCard b={b} />
+                  </Reveal>
                 ))}
               </div>
               <Pager page={donePage} total={doneShown.length} onPage={setDonePage} />
@@ -229,23 +250,30 @@ export default function Bounties() {
             </>
           )}
 
-          <h2 className="font-display text-2xl md:text-3xl font-bold text-amber-50 mt-16 mb-3">🛠 How to work on a bounty</h2>
+          <p className="font-space-mono text-xs tracking-widest text-amber-500 mt-16 mb-3">
+            <span className="text-amber-500">■</span> Terminal
+          </p>
+          <h2 className="font-display text-3xl md:text-4xl font-black text-amber-50 mb-3">
+            How to work on a bounty<span className="text-amber-500">.</span>
+          </h2>
           <p className="text-amber-200/75 mb-8 max-w-2xl">
             Fastest way: connect Adena in the top bar and claim, submit, or approve right on the bounty page. Prefer the terminal? Everything also works with <code className="text-amber-100 bg-black/30 px-1.5 py-0.5 rounded">gnokey</code>:
           </p>
           <div className="grid md:grid-cols-2 gap-5">
-            {STEPS.map((s) => (
-              <div key={s.n} className="bg-[#241811] border border-amber-800/40 rounded-2xl p-6">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="bg-amber-500 text-[#1c110a] rounded-full w-9 h-9 flex items-center justify-center shrink-0 font-display font-black">{s.n}</div>
-                  <h3 className="text-lg font-bold text-amber-50">{s.title}</h3>
+            {STEPS.map((s, i) => (
+              <Reveal key={s.n} delay={(i % 4) * 90} className="h-full">
+                <div className="bg-[#111010] border border-white/10 rounded-2xl p-6 h-full hover:border-amber-500/50 transition duration-300">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="bg-amber-500 text-[#1c110a] rounded-full w-9 h-9 flex items-center justify-center shrink-0 font-pixel text-[10px]">{s.n}</div>
+                    <h3 className="text-lg font-bold text-amber-50">{s.title}</h3>
+                  </div>
+                  <p className="text-amber-200/75 text-sm leading-relaxed mb-4">{s.text}</p>
+                  <pre className="bg-[#0d1117] border border-white/10 rounded-xl p-4 text-amber-100 text-xs overflow-x-auto whitespace-pre-wrap break-all leading-relaxed font-space-mono">{s.code}</pre>
                 </div>
-                <p className="text-amber-200/75 text-sm leading-relaxed mb-4">{s.text}</p>
-                <pre className="bg-black/40 border border-amber-800/40 rounded-xl p-4 text-amber-100 text-xs overflow-x-auto whitespace-pre-wrap break-all leading-relaxed">{s.code}</pre>
-              </div>
+              </Reveal>
             ))}
           </div>
-          <p className="text-amber-200/60 text-sm mt-6">
+          <p className="text-amber-200/60 text-sm mt-6 font-space-mono">
             Realm: <code className="text-amber-200/80 break-all">{REALM}</code> · Each call costs gas (~0.1 GNOT fee) plus a small storage fee. Claim within 7 days or the bounty expires and the poster is refunded.
           </p>
         </main>

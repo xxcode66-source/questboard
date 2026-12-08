@@ -120,6 +120,21 @@ pre {
   animation: word-in 0.45s ease both;
 }
 
+/* ---- Page mount fade (applied in _app, re-triggered per route) ---- */
+@keyframes page-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.page-in {
+  animation: page-in 0.5s ease both;
+}
+
 /* ---- Scroll-reveal (driven by the Reveal component) ---- */
 .reveal {
   opacity: 0;

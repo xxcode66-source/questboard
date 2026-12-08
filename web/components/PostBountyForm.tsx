@@ -119,13 +119,18 @@ export default function PostBountyForm({ onPosted }: { onPosted: () => void }) {
     }
   }
 
-  const inputCls = 'w-full bg-black/40 border border-amber-800/50 rounded-xl px-4 py-2.5 text-sm text-amber-100 placeholder:text-amber-200/40';
+  const inputCls = 'w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-amber-100 placeholder:text-amber-200/40 focus:outline-none focus:border-amber-500/60 transition';
 
   return (
-    <div className="bg-[#241811] border border-amber-800/40 rounded-2xl p-6 mb-10">
+    <div className="bg-[#111010] border border-white/10 rounded-2xl p-6 mb-10 hover:border-amber-500/30 transition duration-300">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-xl font-bold text-amber-50">Post a bounty</h2>
+          <p className="font-space-mono text-xs tracking-widest text-amber-500 mb-2">
+            <span className="text-amber-500">■</span> Post
+          </p>
+          <h2 className="font-display text-2xl font-black text-amber-50">
+            Post a bounty<span className="text-amber-500">.</span>
+          </h2>
           <p className="text-amber-200/70 text-sm mt-1">Fund it with GNOT from your Adena wallet — the reward sits in escrow until you approve the work.</p>
         </div>
         <button
@@ -150,7 +155,7 @@ export default function PostBountyForm({ onPosted }: { onPosted: () => void }) {
                 <button
                   key={t.label}
                   onClick={() => applyTemplate(t)}
-                  className="text-xs font-bold bg-black/40 border border-amber-800/50 text-amber-200 hover:text-amber-100 hover:border-amber-500/60 px-3 py-1.5 rounded-full transition"
+                  className="text-xs font-bold bg-black/40 border border-white/10 text-amber-200 hover:text-amber-100 hover:border-amber-500/60 px-3 py-1.5 rounded-full transition duration-300"
                 >
                   {t.label}
                 </button>

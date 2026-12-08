@@ -17,17 +17,17 @@ export function Pager({ page, total, onPage }: { page: number; total: number; on
       <button
         disabled={page <= 1}
         onClick={() => onPage(page - 1)}
-        className="text-sm font-bold bg-black/40 border border-amber-800/50 text-amber-200 hover:text-amber-100 disabled:opacity-40 px-4 py-2 rounded-full transition"
+        className="font-space-mono text-xs font-bold bg-black/40 border border-white/10 text-amber-200 hover:text-amber-100 hover:border-amber-500/50 disabled:opacity-40 px-4 py-2 rounded-full transition duration-300"
       >
         ← Prev
       </button>
-      <span className="text-sm text-amber-200/70">
+      <span className="font-space-mono text-xs text-amber-200/70">
         Page {page} of {pages} · {total} total
       </span>
       <button
         disabled={page >= pages}
         onClick={() => onPage(page + 1)}
-        className="text-sm font-bold bg-black/40 border border-amber-800/50 text-amber-200 hover:text-amber-100 disabled:opacity-40 px-4 py-2 rounded-full transition"
+        className="font-space-mono text-xs font-bold bg-black/40 border border-white/10 text-amber-200 hover:text-amber-100 hover:border-amber-500/50 disabled:opacity-40 px-4 py-2 rounded-full transition duration-300"
       >
         Next →
       </button>
@@ -85,7 +85,7 @@ export function Nav({ active }: { active?: 'bounties' | 'leaderboard' | 'profile
     </Link>
   );
   return (
-    <nav className="sticky top-0 z-50 bg-[#17100b]/90 backdrop-blur-md border-b border-amber-800/50">
+    <nav className="sticky top-0 z-50 bg-[#0d0b09]/90 backdrop-blur-md border-b border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <Link href="/" className="flex items-center gap-2.5">
           <img src="/logo.png" alt="Questboard logo" className="h-9 w-9 drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]" />
@@ -140,7 +140,7 @@ export function Reveal({ children, delay = 0, className = '' }: { children: Reac
 }
 export function Footer() {
   return (
-    <footer className="border-t border-amber-800/50 mt-4">
+    <footer className="border-t border-white/10 mt-4">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="grid gap-8 sm:grid-cols-3 text-center sm:text-left">
           {/* Brand */}
@@ -196,7 +196,7 @@ export function Footer() {
             </ul>
           </div>
         </div>
-        <div className="border-t border-amber-800/40 mt-8 pt-5 text-center sm:flex sm:items-center sm:justify-between sm:gap-4">
+        <div className="border-t border-white/10 mt-8 pt-5 text-center sm:flex sm:items-center sm:justify-between sm:gap-4">
           <p className="text-amber-200/50 text-xs break-all">
             Realm:{' '}
             <a className="text-amber-200/70 hover:text-amber-200 underline" href={GNOWEB_URL} target="_blank" rel="noopener noreferrer">
@@ -214,18 +214,18 @@ export function Footer() {
 
 export function SkeletonCard() {
   return (
-    <div className="bg-[#241811] border border-amber-800/40 rounded-2xl p-5 animate-pulse">
-      <div className="h-5 w-3/4 bg-amber-800/40 rounded mb-3" />
-      <div className="h-4 w-1/3 bg-amber-800/30 rounded" />
+    <div className="bg-[#111010] border border-white/10 rounded-2xl p-5 animate-pulse">
+      <div className="h-5 w-3/4 bg-white/10 rounded mb-3" />
+      <div className="h-4 w-1/3 bg-white/5 rounded" />
     </div>
   );
 }
 
 export function BountyCard({ b }: { b: BountyRow }) {
   return (
-    <article className="bg-[#241811] border border-amber-800/40 rounded-2xl p-5 shadow-lg shadow-black/30 hover:border-amber-500/60 hover:-translate-y-0.5 transition">
+    <article className="bg-[#111010] border border-white/10 rounded-2xl p-5 shadow-2xl shadow-black/50 hover:border-amber-500/50 hover:-translate-y-0.5 transition duration-300">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-lg font-semibold text-amber-50 leading-snug">{b.title}</h3>
+        <h3 className="font-display text-lg font-bold text-amber-50 leading-snug">{b.title}</h3>
         <span
           className={`shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${
             b.paid ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
@@ -234,9 +234,9 @@ export function BountyCard({ b }: { b: BountyRow }) {
           {b.paid ? '✅ Paid' : '● Open'}
         </span>
       </div>
-      <div className="mt-4 flex items-center justify-between">
-        <span className="text-sm text-amber-200/70">Reward</span>
-        <span className="font-display text-lg font-bold gold-text">{b.reward || '—'}</span>
+      <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between">
+        <span className="text-sm text-amber-200/50">Reward</span>
+        <span className="font-space-mono font-bold text-amber-300">{b.reward || '—'}</span>
       </div>
     </article>
   );
@@ -253,9 +253,9 @@ export function BountyDetailCard({ b }: { b: BountyDetail }) {
   const remaining = formatRemaining(deadline, now);
   const urgent = !paid && deadline * 1000 - now < 24 * 3600 * 1000;
   return (
-    <article className="bg-[#241811] border border-amber-800/40 rounded-2xl p-5 shadow-lg shadow-black/30 hover:border-amber-500/60 hover:-translate-y-0.5 transition flex flex-col h-full">
+    <article className="bg-[#111010] border border-white/10 rounded-2xl p-5 shadow-2xl shadow-black/50 hover:border-amber-500/50 hover:-translate-y-0.5 transition duration-300 flex flex-col h-full">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-lg font-semibold text-amber-50 leading-snug">{b.title}</h3>
+        <span className="font-space-mono text-xs text-amber-200/50">{b.id}</span>
         <span
           className={`shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${
             paid
@@ -270,30 +270,31 @@ export function BountyDetailCard({ b }: { b: BountyDetail }) {
           {paid ? '✅ Paid' : claimed ? '🛠 Claimed' : submitted ? '👀 Submitted' : '● Open'}
         </span>
       </div>
+      <h3 className="font-display text-xl font-bold text-amber-50 leading-snug mt-2">{b.title}</h3>
       {b.description && <p className="text-amber-200/75 text-sm leading-relaxed mt-2 line-clamp-3">{b.description}</p>}
-      <div className="mt-4 space-y-1.5 text-sm">
-        <div className="flex items-center justify-between">
-          <span className="text-amber-200/70">Reward</span>
-          <span className="font-display font-bold gold-text">{b.rewardGnot} GNOT</span>
+      <div className="mt-4 space-y-2 text-sm">
+        <div className="flex items-center justify-between border-b border-white/5 pb-2">
+          <span className="text-amber-200/50">Reward</span>
+          <span className="font-space-mono font-bold text-amber-300">{b.rewardGnot} GNOT</span>
+        </div>
+        <div className="flex items-center justify-between border-b border-white/5 pb-2">
+          <span className="text-amber-200/50">Posted by</span>
+          <code className="text-amber-100/80 text-xs font-space-mono" title={b.poster}>{shortAddr(b.poster)}</code>
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-amber-200/70">Posted by</span>
-          <code className="text-amber-100 text-xs" title={b.poster}>{shortAddr(b.poster)}</code>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="text-amber-200/70">{deadlineLabel}</span>
-          <span className={`text-xs ${urgent ? 'text-red-300 font-bold' : 'text-amber-100'}`}>
+          <span className="text-amber-200/50">{deadlineLabel}</span>
+          <span className={`font-space-mono text-xs ${urgent ? 'text-red-300 font-bold' : 'text-amber-100/80'}`}>
             {formatDeadline(deadline)} · {remaining}
           </span>
         </div>
         {paid && b.worker && (
-          <div className="flex items-center justify-between">
-            <span className="text-amber-200/70">Completed by</span>
-            <code className="text-amber-100 text-xs" title={b.worker}>{shortAddr(b.worker)}</code>
+          <div className="flex items-center justify-between border-t border-white/5 pt-2">
+            <span className="text-amber-200/50">Completed by</span>
+            <code className="text-amber-100/80 text-xs font-space-mono" title={b.worker}>{shortAddr(b.worker)}</code>
           </div>
         )}
       </div>
-      <div className="mt-4 pt-4 border-t border-amber-800/30 flex items-center gap-4">
+      <div className="mt-4 pt-4 border-t border-white/10 flex flex-wrap items-center gap-x-4 gap-y-2">
         <Link href={`/bounties/${b.id}`} className="text-sm font-bold text-amber-300 hover:text-amber-200">
           View task →
         </Link>
@@ -314,7 +315,6 @@ export function BountyDetailCard({ b }: { b: BountyDetail }) {
         >
           Share to X ↗
         </a>
-        <span className="ml-auto text-xs text-amber-200/40">{b.id}</span>
       </div>
     </article>
   );
@@ -322,7 +322,7 @@ export function BountyDetailCard({ b }: { b: BountyDetail }) {
 
 export function EmptyBoard({ note }: { note: string }) {
   return (
-    <div className="bg-[#241811] border border-dashed border-amber-800/60 rounded-2xl p-10 text-center">
+    <div className="bg-[#111010] border border-dashed border-white/15 rounded-2xl p-10 text-center">
       <img src="/logo.png" alt="Questboard logo" className="h-16 w-16 mx-auto mb-4 opacity-90" />
       <p className="text-amber-100 font-semibold mb-1">The tavern is quiet…</p>
       <p className="text-amber-200/70 text-sm">{note}</p>
@@ -330,14 +330,12 @@ export function EmptyBoard({ note }: { note: string }) {
   );
 }
 
-const MEDAL = ['🥇', '🥈', '🥉'];
-
 export function LeaderboardTable({ rows }: { rows: LeaderRow[] }) {
   return (
-    <div className="bg-[#241811] border border-amber-800/40 rounded-2xl overflow-hidden shadow-lg shadow-black/30">
+    <div className="bg-[#111010] border border-white/10 rounded-2xl overflow-hidden shadow-2xl shadow-black/50">
       <table className="w-full text-left">
         <thead>
-          <tr className="border-b border-amber-800/40 text-xs uppercase tracking-wider text-amber-200/60">
+          <tr className="border-b border-white/10 font-space-mono text-[11px] uppercase tracking-widest text-amber-200/50">
             <th className="px-5 py-3.5 font-semibold">Rank</th>
             <th className="px-5 py-3.5 font-semibold">Builder</th>
             <th className="px-5 py-3.5 font-semibold text-right">Completed</th>
@@ -346,17 +344,19 @@ export function LeaderboardTable({ rows }: { rows: LeaderRow[] }) {
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.rank} className="border-b border-amber-800/20 last:border-0 hover:bg-amber-900/20 transition">
-              <td className="px-5 py-4 text-lg">{MEDAL[r.rank - 1] ?? `#${r.rank}`}</td>
+            <tr key={r.rank} className="border-b border-white/5 last:border-0 hover:bg-amber-500/5 transition duration-300">
+              <td className="px-5 py-4">
+                <span className={`font-pixel text-sm ${r.rank === 1 ? 'text-amber-400' : r.rank <= 3 ? 'text-amber-200/80' : 'text-white/40'}`}>{r.rank}</span>
+              </td>
               <td className="px-5 py-4">
                 <Link href={`/profile/${r.builder}`} title={r.builder} className="hover:underline">
-                  <code className="text-amber-100 text-sm">
+                  <code className="text-amber-100 text-sm font-space-mono">
                     {shortAddr(r.builder)}
                   </code>
                 </Link>
               </td>
-              <td className="px-5 py-4 text-right text-amber-100 font-semibold">{r.completed}</td>
-              <td className="px-5 py-4 text-right font-display font-bold gold-text">{r.earned}</td>
+              <td className="px-5 py-4 text-right text-amber-100 font-semibold font-space-mono">{r.completed}</td>
+              <td className="px-5 py-4 text-right font-space-mono font-bold text-amber-300">{r.earned}</td>
             </tr>
           ))}
         </tbody>

@@ -154,7 +154,7 @@ export function WalletButton() {
         {balanceGnot !== null && <span className="text-emerald-200/70 font-medium">{balanceGnot} GNOT</span>}
       </button>
       {showMenu && (
-        <span className="absolute right-0 mt-2 w-56 bg-[#241811] border border-amber-800/50 rounded-xl shadow-xl shadow-black/50 p-3 z-50 block">
+        <span className="absolute right-0 mt-2 w-56 bg-[#111010] border border-white/10 rounded-xl shadow-xl shadow-black/50 p-3 z-50 block">
           <span className="block text-[11px] text-amber-200/60 break-all">{address}</span>
           <button onClick={() => { setShowMenu(false); disconnect(); }} className="mt-2 text-xs font-bold text-red-300 hover:text-red-200">
             Disconnect

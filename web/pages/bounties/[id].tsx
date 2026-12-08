@@ -107,9 +107,9 @@ export default function BountyDetailPage() {
           {!b && !error && <p className="mt-6 text-amber-200/70">Loading bounty from the chain…</p>}
           {b && (
             <>
-              <div className="flex items-start justify-between gap-4 mt-4">
-                <h1 className="font-display text-3xl md:text-4xl font-bold text-amber-50 leading-tight">{b.title}</h1>
-                <span className="shrink-0 text-sm font-bold px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/40">
+              <div className="flex flex-wrap items-start justify-between gap-4 mt-4">
+                <h1 className="font-display text-3xl md:text-5xl font-black text-amber-50 leading-tight">{b.title}</h1>
+                <span className="shrink-0 font-space-mono text-xs font-bold px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/40">
                   {STATUS_LABEL[b.status] ?? 'Unknown'} · {b.id}
                 </span>
               </div>
@@ -119,8 +119,8 @@ export default function BountyDetailPage() {
                 {steps.map((s, i) => (
                   <React.Fragment key={s.label}>
                     <span
-                      className={`text-xs font-bold px-3 py-1.5 rounded-full border ${
-                        s.done ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : s.active ? 'bg-amber-500/15 text-amber-300 border-amber-500/40' : 'bg-black/30 text-amber-200/50 border-amber-800/40'
+                      className={`text-xs font-bold px-3 py-1.5 rounded-full border transition duration-300 ${
+                        s.done ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : s.active ? 'bg-amber-500/15 text-amber-300 border-amber-500/40' : 'bg-black/30 text-amber-200/50 border-white/10'
                       }`}
                     >
                       {s.done ? '✓ ' : ''}{s.label}
@@ -131,8 +131,10 @@ export default function BountyDetailPage() {
               </div>
 
               <div className="grid md:grid-cols-3 gap-6 mt-8">
-                <div className="md:col-span-2 bg-[#241811] border border-amber-800/40 rounded-2xl p-6">
-                  <h2 className="font-display text-lg font-bold text-amber-50 mb-3">Description</h2>
+                <div className="md:col-span-2 bg-[#111010] border border-white/10 rounded-2xl p-6">
+                  <p className="font-space-mono text-xs tracking-widest text-amber-500 mb-3">
+                    <span className="text-amber-500">■</span> Description
+                  </p>
                   <p className="text-amber-200/85 leading-relaxed whitespace-pre-wrap">{b.description}</p>
                   {b.submissionUrl && (
                     <p className="mt-5 text-sm">
@@ -155,28 +157,31 @@ export default function BountyDetailPage() {
                   </p>
                 </div>
 
-                <div className="bg-[#241811] border border-amber-800/40 rounded-2xl p-6 h-fit">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-amber-200/70">Reward</span>
-                    <span className="font-display text-2xl font-bold gold-text">{b.rewardGnot} GNOT</span>
+                <div className="bg-[#111010] border border-white/10 rounded-2xl p-6 h-fit">
+                  <div className="flex items-center justify-between border-b border-white/5 pb-3">
+                    <span className="text-sm text-amber-200/50">Reward</span>
+                    <span className="font-space-mono text-2xl font-bold text-amber-300">{b.rewardGnot} GNOT</span>
                   </div>
-                  <div className="mt-4 space-y-2 text-sm">
-                    <div className="flex justify-between"><span className="text-amber-200/70">Posted by</span><code className="text-amber-100 text-xs" title={b.poster}>{shortAddr(b.poster)}</code></div>
-                    {b.worker && <div className="flex justify-between"><span className="text-amber-200/70">Worker</span><code className="text-amber-100 text-xs" title={b.worker}>{shortAddr(b.worker)}</code></div>}
-                    <div className="flex justify-between"><span className="text-amber-200/70">Posted</span><span className="text-amber-100 text-xs">{formatDeadline(b.createdAt)}</span></div>
-                    <div className="flex justify-between"><span className="text-amber-200/70">Claim by</span><span className="text-amber-100 text-xs">{formatDeadline(b.claimDeadline)}</span></div>
-                    <div className="flex justify-between"><span className="text-amber-200/70">Review by</span><span className="text-amber-100 text-xs">{formatDeadline(b.reviewDeadline)}</span></div>
+                  <div className="mt-3 space-y-2.5 text-sm">
+                    <div className="flex justify-between border-b border-white/5 pb-2.5"><span className="text-amber-200/50">Posted by</span><code className="text-amber-100/80 text-xs font-space-mono" title={b.poster}>{shortAddr(b.poster)}</code></div>
+                    {b.worker && <div className="flex justify-between border-b border-white/5 pb-2.5"><span className="text-amber-200/50">Worker</span><code className="text-amber-100/80 text-xs font-space-mono" title={b.worker}>{shortAddr(b.worker)}</code></div>}
+                    <div className="flex justify-between border-b border-white/5 pb-2.5"><span className="text-amber-200/50">Posted</span><span className="text-amber-100/80 text-xs font-space-mono">{formatDeadline(b.createdAt)}</span></div>
+                    <div className="flex justify-between border-b border-white/5 pb-2.5"><span className="text-amber-200/50">Claim by</span><span className="text-amber-100/80 text-xs font-space-mono">{formatDeadline(b.claimDeadline)}</span></div>
+                    <div className="flex justify-between border-b border-white/5 pb-2.5"><span className="text-amber-200/50">Review by</span><span className="text-amber-100/80 text-xs font-space-mono">{formatDeadline(b.reviewDeadline)}</span></div>
                     <div className="flex justify-between">
-                      <span className="text-amber-200/70">Time left</span>
-                      <span className="text-amber-100 text-xs font-bold">{formatRemaining(b.status === 3 ? b.reviewDeadline : b.claimDeadline, now)}</span>
+                      <span className="text-amber-200/50">Time left</span>
+                      <span className="text-amber-100/80 text-xs font-space-mono font-bold">{formatRemaining(b.status === 3 ? b.reviewDeadline : b.claimDeadline, now)}</span>
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Wallet actions */}
-              <div className="bg-[#241811] border border-amber-800/40 rounded-2xl p-6 mt-6">
-                <h2 className="font-display text-lg font-bold text-amber-50 mb-2">Work on this bounty</h2>
+              <div className="bg-[#111010] border border-white/10 rounded-2xl p-6 mt-6">
+                <p className="font-space-mono text-xs tracking-widest text-amber-500 mb-2">
+                  <span className="text-amber-500">■</span> Act
+                </p>
+                <h2 className="font-display text-xl font-black text-amber-50 mb-3">Work on this bounty.</h2>
                 {!address && (
                   <>
                     <p className="text-amber-200/75 text-sm mb-4">Connect your Adena wallet to claim, submit, or approve — right from this page. No wallet? You can still do everything with gnokey (see the commands on the Bounties page).</p>
@@ -228,13 +233,13 @@ export default function BountyDetailPage() {
                           value={submitUrl}
                           onChange={(e) => setSubmitUrl(e.target.value)}
                           placeholder="https://github.com/.../pull/1"
-                          className="w-full bg-black/40 border border-amber-800/50 rounded-xl px-4 py-2.5 text-sm text-amber-100 placeholder:text-amber-200/40 mb-3"
+                          className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-amber-100 placeholder:text-amber-200/40 focus:outline-none focus:border-amber-500/60 transition mb-3"
                         />
                         <input
                           value={submitNote}
                           onChange={(e) => setSubmitNote(e.target.value)}
                           placeholder="Short note — what did you do? (optional)"
-                          className="w-full bg-black/40 border border-amber-800/50 rounded-xl px-4 py-2.5 text-sm text-amber-100 placeholder:text-amber-200/40 mb-4"
+                          className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-amber-100 placeholder:text-amber-200/40 focus:outline-none focus:border-amber-500/60 transition mb-4"
                         />
                         <button
                           disabled={busy !== null || !submitUrl.startsWith('https://')}
@@ -253,7 +258,7 @@ export default function BountyDetailPage() {
                             setConfirmRelease(false);
                             void run('release', () => callBoard(address, 'Release', [b.id]));
                           }}
-                          className="text-sm font-bold bg-black/40 border border-amber-800/50 text-amber-200 hover:text-amber-100 disabled:opacity-60 px-5 py-2.5 rounded-full transition ml-3"
+                          className="text-sm font-bold bg-black/40 border border-white/10 text-amber-200 hover:text-amber-100 hover:border-amber-500/50 disabled:opacity-60 px-5 py-2.5 rounded-full transition duration-300 ml-3"
                         >
                           {busy === 'release' ? 'Waiting for Adena…' : confirmRelease ? 'Click again to give it up' : 'Give up this bounty'}
                         </button>
@@ -283,7 +288,7 @@ export default function BountyDetailPage() {
                             value={rejectReason}
                             onChange={(e) => setRejectReason(e.target.value)}
                             placeholder="Rejection reason (required)"
-                            className="flex-1 bg-black/40 border border-amber-800/50 rounded-xl px-4 py-2.5 text-sm text-amber-100 placeholder:text-amber-200/40"
+                            className="flex-1 bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-amber-100 placeholder:text-amber-200/40 focus:outline-none focus:border-amber-500/60 transition"
                           />
                           <button
                             disabled={busy !== null || !rejectReason.trim()}

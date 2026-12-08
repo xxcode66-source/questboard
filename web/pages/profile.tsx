@@ -43,15 +43,20 @@ export default function MyProfile() {
       <div className="min-h-screen tavern-wood">
         <Nav active="profile" />
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <h1 className="font-display text-4xl md:text-5xl font-bold text-amber-50 mb-3">My Profile</h1>
+          <p className="font-space-mono text-xs tracking-widest text-amber-500 mb-4">
+            <span className="text-amber-500">■</span> Your board
+          </p>
+          <h1 className="font-display text-5xl md:text-6xl font-black text-amber-50 mb-3">
+            My profile<span className="text-amber-500">.</span>
+          </h1>
           <p className="text-amber-200/75 mb-8 max-w-2xl">
             Your bounties, live from the realm — what you posted, what you are working on, and what you completed. Anyone can post a bounty; this is where you track yours.
           </p>
 
           {!address && (
-            <div className="bg-[#241811] border border-amber-800/40 rounded-2xl p-6 mb-10">
+            <div className="bg-[#111010] border border-white/10 rounded-2xl p-6 mb-10">
               <p className="text-amber-200/80 text-sm mb-4">Connect your Adena wallet to see your own profile.</p>
-              <button onClick={() => void connect()} className="text-sm font-bold bg-amber-500 text-[#1c110a] hover:bg-amber-400 px-5 py-2.5 rounded-full transition">
+              <button onClick={() => void connect()} className="text-sm font-bold bg-amber-500 text-[#1c110a] hover:bg-amber-400 px-5 py-2.5 rounded-full transition duration-300">
                 Connect Wallet
               </button>
             </div>
@@ -65,9 +70,9 @@ export default function MyProfile() {
                 if (e.key === 'Enter') goLookup();
               }}
               placeholder="Look up a builder — paste a g1… address"
-              className="flex-1 bg-black/40 border border-amber-800/50 rounded-xl px-4 py-2.5 text-sm text-amber-100 placeholder:text-amber-200/40 font-mono"
+              className="flex-1 bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-amber-100 placeholder:text-amber-200/40 font-space-mono focus:outline-none focus:border-amber-500/60 transition"
             />
-            <button onClick={goLookup} className="text-sm font-bold bg-black/40 border border-amber-800/50 text-amber-200 hover:text-amber-100 px-5 py-2.5 rounded-xl transition">
+            <button onClick={goLookup} className="text-sm font-bold bg-black/40 border border-white/10 text-amber-200 hover:text-amber-100 hover:border-amber-500/50 px-5 py-2.5 rounded-xl transition duration-300">
               View profile →
             </button>
           </div>
