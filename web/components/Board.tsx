@@ -1,0 +1,135 @@
+import React from 'react';
+import { GNOWEB_URL, REALM_PATH, shortAddr, type BountyRow, type LeaderRow } from '../lib/board';
+
+export function Nav({ active }: { active?: 'bounties' | 'leaderboard' }) {
+  const link = (href: string, label: string, isActive?: boolean) => (
+    <a
+      href={href}
+      className={`text-sm font-medium transition ${
+        isActive ? 'text-amber-300 border-b-2 border-amber-400 pb-0.5' : 'text-amber-100/80 hover:text-white'
+      }`}
+    >
+      {label}
+    </a>
+  );
+  return (
+    <nav className="sticky top-0 z-50 bg-[#17100b]/90 backdrop-blur-md border-b border-amber-800/50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex justify-between items-center">
+        <a href="/" className="flex items-center gap-2.5">
+          <span className="text-2xl leading-none">🍺</span>
+          <span className="font-display text-xl font-bold tracking-wide text-amber-100">Questboard</span>
+        </a>
+        <div className="flex items-center gap-5">
+          <span className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+            </span>
+            LIVE · ONYX
+          </span>
+          {link('/bounties', 'Bounties', active === 'bounties')}
+          {link('/leaderboard', 'Leaderboard', active === 'leaderboard')}
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="border-t border-amber-800/50 py-10 mt-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <p className="text-amber-200/80 text-sm mb-3">Built with 🍺 on Gno.land · Gnome Tavern Hackathon 2026</p>
+        <p className="text-amber-200/50 text-xs">
+          Realm:{' '}
+          <code className="text-amber-200/70" title={REALM_PATH}>
+            gno.land/r/g15wuu…n4rs/questboard/board
+          </code>
+        </p>
+        <p className="text-amber-200/50 text-xs mt-2">
+          <a className="underline hover:text-amber-200" href={GNOWEB_URL} target="_blank" rel="noopener noreferrer">
+            Open in gnoweb →
+          </a>
+          {' · '}
+          <a className="underline hover:text-amber-200" href="https://github.com/xxcode66-source/questboard" target="_blank" rel="noopener noreferrer">
+            Source on GitHub →
+          </a>
+          {' · '}© 2026 Questboard · MIT License
+        </p>
+      </div>
+    </footer>
+  );
+}
+
+export function SkeletonCard() {
+  return (
+    <div className="bg-[#241811] border border-amber-800/40 rounded-2xl p-5 animate-pulse">
+      <div className="h-5 w-3/4 bg-amber-800/40 rounded mb-3" />
+      <div className="h-4 w-1/3 bg-amber-800/30 rounded" />
+    </div>
+  );
+}
+
+export function BountyCard({ b }: { b: BountyRow }) {
+  return (
+    <article className="bg-[#241811] border border-amber-800/40 rounded-2xl p-5 shadow-lg shadow-black/30 hover:border-amber-500/60 hover:-translate-y-0.5 transition">
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="text-lg font-semibold text-amber-50 leading-snug">{b.title}</h3>
+        <span
+          className={`shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${
+            b.paid ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
+          }`}
+        >
+          {b.paid ? '✅ Paid' : '● Open'}
+        </span>
+      </div>
+      <div className="mt-4 flex items-center justify-between">
+        <span className="text-sm text-amber-200/70">Reward</span>
+        <span className="font-display text-lg font-bold gold-text">{b.reward || '—'}</span>
+      </div>
+    </article>
+  );
+}
+
+export function EmptyBoard({ note }: { note: string }) {
+  return (
+    <div className="bg-[#241811] border border-dashed border-amber-800/60 rounded-2xl p-10 text-center">
+      <div className="text-4xl mb-3">🍻</div>
+      <p className="text-amber-100 font-semibold mb-1">The tavern is quiet…</p>
+      <p className="text-amber-200/70 text-sm">{note}</p>
+    </div>
+  );
+}
+
+const MEDAL = ['🥇', '🥈', '🥉'];
+
+export function LeaderboardTable({ rows }: { rows: LeaderRow[] }) {
+  return (
+    <div className="bg-[#241811] border border-amber-800/40 rounded-2xl overflow-hidden shadow-lg shadow-black/30">
+      <table className="w-full text-left">
+        <thead>
+          <tr className="border-b border-amber-800/40 text-xs uppercase tracking-wider text-amber-200/60">
+            <th className="px-5 py-3.5 font-semibold">Rank</th>
+            <th className="px-5 py-3.5 font-semibold">Builder</th>
+            <th className="px-5 py-3.5 font-semibold text-right">Completed</th>
+            <th className="px-5 py-3.5 font-semibold text-right">Earned</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.rank} className="border-b border-amber-800/20 last:border-0 hover:bg-amber-900/20 transition">
+              <td className="px-5 py-4 text-lg">{MEDAL[r.rank - 1] ?? `#${r.rank}`}</td>
+              <td className="px-5 py-4">
+                <code className="text-amber-100 text-sm" title={r.builder}>
+                  {shortAddr(r.builder)}
+                </code>
+              </td>
+              <td className="px-5 py-4 text-right text-amber-100 font-semibold">{r.completed}</td>
+              <td className="px-5 py-4 text-right font-display font-bold gold-text">{r.earned}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

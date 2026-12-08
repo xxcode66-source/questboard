@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -13,11 +14,13 @@ html {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background-color: #17100b;
+  color: #fef3c7;
 }
 
 a {
@@ -31,4 +34,31 @@ button {
 pre {
   font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'source-code-pro',
     monospace;
+}
+
+/* Tavern display type: Cinzel with a Georgia serif fallback when the
+   webfont cannot load (offline, blocked, etc.). */
+.font-display {
+  font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+}
+
+/* Warm radial glow behind the hero, like lamplight in a tavern. */
+.tavern-glow {
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 0%, rgba(245, 158, 11, 0.22), transparent 70%),
+    linear-gradient(to bottom right, #3b1d0d, #7c2d12 55%, #991b1b);
+}
+
+/* Dark wood panels for the lower sections. */
+.tavern-wood {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(245, 158, 11, 0.07), transparent 70%),
+    linear-gradient(to bottom, #1c110a, #17100b);
+}
+
+.gold-text {
+  background: linear-gradient(180deg, #fde68a, #f59e0b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }

@@ -1,23 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
+import { fetchBoard, parseBounties, parseStats, type BoardStats } from '../lib/board';
+import { Nav, Footer, BountyCard, EmptyBoard, SkeletonCard } from '../components/Board';
 
-const GNOWEB_URL =
-  'https://onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board';
+function StatCard({ label, value, sub }: { label: string; value: string; sub: string }) {
+  return (
+    <div className="bg-black/30 border border-amber-700/40 rounded-2xl px-6 py-5 backdrop-blur-sm">
+      <div className="font-display text-3xl md:text-4xl font-bold gold-text">{value}</div>
+      <div className="text-sm font-semibold text-amber-100 mt-1">{label}</div>
+      <div className="text-xs text-amber-200/60">{sub}</div>
+    </div>
+  );
+}
 
-// Live open bounties, read from the deployed realm via the same-origin
-// /api/board route (it fetches gnoweb server-side, because gnoweb
-// sends no CORS headers for a direct browser fetch).
 function LiveBoard() {
-  const [lines, setLines] = useState<string[] | null>(null);
+  const [bounties, setBounties] = useState<ReturnType<typeof parseBounties> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/board?view=open')
-      .then((r) => r.json())
-      .then((d: { ok: boolean; lines?: string[]; error?: string }) => {
+    fetchBoard('open')
+      .then((d) => {
         if (!cancelled) {
-          if (d.ok && d.lines) setLines(d.lines);
+          if (d.ok && d.lines) setBounties(parseBounties(d.lines));
           else setError(d.error || 'unknown error');
         }
       })
@@ -29,34 +34,63 @@ function LiveBoard() {
     };
   }, []);
 
-  const bounties = (lines || []).filter((l) => l.startsWith('- ')).map((l) => l.slice(2));
-  const empty = lines !== null && bounties.length === 0;
-
   return (
-    <div className="bg-black/40 border border-amber-700 rounded-lg p-6 max-w-2xl mx-auto mb-8 text-left">
-      <h3 className="text-xl font-bold text-amber-50 mb-4">🎯 Open Bounties — live from the chain</h3>
-      {lines === null && !error && <p className="text-amber-200">Loading live board…</p>}
-      {error && (
-        <p className="text-amber-200">
-          Could not load the live board ({error}). Open it directly on{' '}
-          <a className="underline text-amber-100" href={`${GNOWEB_URL}:open`} target="_blank" rel="noopener noreferrer">
-            gnoweb →
-          </a>
-        </p>
+    <div className="max-w-3xl mx-auto">
+      {bounties === null && !error && (
+        <div className="grid gap-4">
+          <SkeletonCard />
+        </div>
       )}
-      {empty && <p className="text-amber-200">No open bounties right now — the demo bounty was completed and paid. Post the next one with gnokey.</p>}
-      {bounties.length > 0 && (
-        <ul className="space-y-2">
+      {error && (
+        <EmptyBoard note={`Could not load the live board (${error}). Open it directly on gnoweb from the footer below.`} />
+      )}
+      {bounties !== null && bounties.length === 0 && (
+        <EmptyBoard note="No open bounties right now — the demo bounty was completed and paid on-chain. Post the next one with gnokey." />
+      )}
+      {bounties !== null && bounties.length > 0 && (
+        <div className="grid gap-4">
           {bounties.slice(0, 5).map((b, i) => (
-            <li key={i} className="text-amber-100">🍺 {b}</li>
+            <BountyCard key={i} b={b} />
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );
 }
 
+const FEATURES = [
+  { icon: '📝', title: 'Post Bounties', text: 'Post tasks with GNOT payment. Payment held in escrow until work is approved.' },
+  { icon: '🎯', title: 'Claim & Build', text: 'Builders claim bounties, complete work, submit links and notes.' },
+  { icon: '✅', title: 'Approve & Pay', text: 'Posters review and approve work. Workers get paid from escrow instantly.' },
+  { icon: '💰', title: 'Reputation', text: 'On-chain reputation cards track bounties posted, completed, and earnings.' },
+  { icon: '🔒', title: 'Secure Escrow', text: 'Escrow pattern prevents rug pulls. Funds released only on approval.' },
+  { icon: '🎪', title: 'Tavern Theme', text: 'Polished UI with leaderboard, stats, and tavern-themed aesthetics.' },
+];
+
+const STEPS = [
+  { n: 1, title: 'Post a Task', text: 'Poster creates a bounty and sends GNOT payment. Funds held in escrow.' },
+  { n: 2, title: 'Builder Claims', text: 'Builder claims the bounty and starts working on it.' },
+  { n: 3, title: 'Submit Work', text: 'Builder submits work with GitHub link or other proof of completion.' },
+  { n: 4, title: 'Approve & Pay', text: 'Poster approves work. Builder gets paid from escrow instantly.' },
+];
+
 export default function Home() {
+  const [stats, setStats] = useState<BoardStats | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchBoard('')
+      .then((d) => {
+        if (!cancelled && d.ok && d.lines) setStats(parseStats(d.lines));
+      })
+      .catch(() => {
+        // Stats are a bonus; the page works without them.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <>
       <Head>
@@ -66,170 +100,94 @@ export default function Home() {
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
-      <main className="min-h-screen bg-gradient-to-br from-amber-900 via-orange-800 to-red-900">
-        {/* Navigation */}
-        <nav className="bg-black/50 backdrop-blur-md border-b border-amber-700">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-            <div className="flex items-center gap-2">
-              <span className="text-3xl">🍺</span>
-              <h1 className="text-2xl font-bold text-amber-100">Questboard</h1>
+      <div className="min-h-screen tavern-wood">
+        <Nav />
+
+        {/* Hero */}
+        <header className="tavern-glow">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-14 text-center">
+            <p className="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-amber-300 bg-black/30 border border-amber-600/40 rounded-full px-4 py-1.5 mb-6">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+              </span>
+              Live on Onyx Testnet
+            </p>
+            <h1 className="font-display text-6xl md:text-7xl font-black tracking-wide text-amber-50 mb-4">
+              🎪 <span className="gold-text">Questboard</span>
+            </h1>
+            <p className="text-xl md:text-2xl text-amber-100/90 mb-3">A tavern-themed bounty board on-chain</p>
+            <p className="text-base md:text-lg text-amber-200/75 max-w-2xl mx-auto mb-9">
+              Post tasks with GNOT payment. Builders claim them. Payment held in secure escrow until work is approved.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center mb-12">
+              <a href="/bounties" className="bg-amber-500 hover:bg-amber-400 text-[#1c110a] font-bold py-3.5 px-8 rounded-full transition shadow-lg shadow-amber-900/50 hover:-translate-y-0.5">
+                Browse live bounties →
+              </a>
+              <a href="https://onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board" target="_blank" rel="noopener noreferrer" className="bg-white/10 hover:bg-white/15 text-amber-50 font-bold py-3.5 px-8 rounded-full transition border border-amber-200/30">
+                Open in gnoweb →
+              </a>
             </div>
-            <div className="text-amber-100 text-sm">Gno.land Testnet · Onyx</div>
-            <div className="flex gap-4 text-sm">
-              <a href="/bounties" className="text-amber-100 hover:text-white">Bounties</a>
-              <a href="/leaderboard" className="text-amber-100 hover:text-white">Leaderboard</a>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto text-left">
+              <StatCard label="Open bounties" value={stats ? stats.open : '…'} sub="waiting for a builder" />
+              <StatCard label="Completed" value={stats ? stats.completed : '…'} sub="paid out from escrow" />
+              <StatCard label="Total escrowed" value={stats ? stats.escrowed : '…'} sub="held by the board realm" />
             </div>
           </div>
-        </nav>
+        </header>
 
-        {/* Hero Section */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-          <h1 className="text-5xl md:text-6xl font-bold text-amber-50 mb-4">🎪 Questboard</h1>
-          <p className="text-xl md:text-2xl text-amber-100 mb-8">
-            A tavern-themed bounty board on-chain
+        {/* Live board preview */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <h2 className="font-display text-3xl md:text-4xl font-bold text-amber-50 mb-2 text-center">🎯 Open Bounties — live from the chain</h2>
+          <p className="text-amber-200/70 text-center max-w-2xl mx-auto mb-8">
+            Read straight from the deployed realm on Onyx. No fake numbers — when the board is empty, it says so.
           </p>
-          <p className="text-lg text-amber-200 max-w-2xl mx-auto mb-8">
-            Post tasks with GNOT payment. Builders claim them. Payment held in secure escrow until work is approved.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="#features" className="bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-8 rounded-lg transition">
-              Learn More
-            </a>
-            <a href="https://onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board" target="_blank" rel="noopener noreferrer" className="bg-amber-700 hover:bg-amber-800 text-white font-bold py-3 px-8 rounded-lg transition">
-              Go to gnoweb →
+          <LiveBoard />
+          <div className="text-center mt-8">
+            <a href="/bounties" className="inline-block bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 px-8 rounded-full transition shadow-lg shadow-amber-900/40">
+              View all bounties →
             </a>
           </div>
         </section>
 
         {/* Features */}
-        <section id="features" className="bg-black/30 py-16">
+        <section id="features" className="py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-4xl font-bold text-amber-50 mb-12 text-center">Features</h2>
-
-            <div className="grid md:grid-cols-3 gap-8">
-              {/* Feature 1 */}
-              <div className="bg-amber-900/50 border border-amber-700 rounded-lg p-6 backdrop-blur-sm">
-                <div className="text-4xl mb-4">📝</div>
-                <h3 className="text-xl font-bold text-amber-50 mb-2">Post Bounties</h3>
-                <p className="text-amber-200">
-                  Post tasks with GNOT payment. Payment held in escrow until work is approved.
-                </p>
-              </div>
-
-              {/* Feature 2 */}
-              <div className="bg-amber-900/50 border border-amber-700 rounded-lg p-6 backdrop-blur-sm">
-                <div className="text-4xl mb-4">🎯</div>
-                <h3 className="text-xl font-bold text-amber-50 mb-2">Claim & Build</h3>
-                <p className="text-amber-200">
-                  Builders claim bounties, complete work, submit links and notes.
-                </p>
-              </div>
-
-              {/* Feature 3 */}
-              <div className="bg-amber-900/50 border border-amber-700 rounded-lg p-6 backdrop-blur-sm">
-                <div className="text-4xl mb-4">✅</div>
-                <h3 className="text-xl font-bold text-amber-50 mb-2">Approve & Pay</h3>
-                <p className="text-amber-200">
-                  Posters review and approve work. Workers get paid from escrow instantly.
-                </p>
-              </div>
-
-              {/* Feature 4 */}
-              <div className="bg-amber-900/50 border border-amber-700 rounded-lg p-6 backdrop-blur-sm">
-                <div className="text-4xl mb-4">💰</div>
-                <h3 className="text-xl font-bold text-amber-50 mb-2">Reputation</h3>
-                <p className="text-amber-200">
-                  On-chain reputation cards track bounties posted, completed, and earnings.
-                </p>
-              </div>
-
-              {/* Feature 5 */}
-              <div className="bg-amber-900/50 border border-amber-700 rounded-lg p-6 backdrop-blur-sm">
-                <div className="text-4xl mb-4">🔒</div>
-                <h3 className="text-xl font-bold text-amber-50 mb-2">Secure Escrow</h3>
-                <p className="text-amber-200">
-                  Escrow pattern prevents rug pulls. Funds released only on approval.
-                </p>
-              </div>
-
-              {/* Feature 6 */}
-              <div className="bg-amber-900/50 border border-amber-700 rounded-lg p-6 backdrop-blur-sm">
-                <div className="text-4xl mb-4">🎪</div>
-                <h3 className="text-xl font-bold text-amber-50 mb-2">Tavern Theme</h3>
-                <p className="text-amber-200">
-                  Polished UI with leaderboard, stats, and tavern-themed aesthetics.
-                </p>
-              </div>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-amber-50 mb-10 text-center">What the tavern offers</h2>
+            <div className="grid md:grid-cols-3 gap-5">
+              {FEATURES.map((f) => (
+                <div key={f.title} className="bg-[#241811] border border-amber-800/40 rounded-2xl p-6 shadow-lg shadow-black/30 hover:border-amber-500/60 hover:-translate-y-1 transition">
+                  <div className="text-4xl mb-4">{f.icon}</div>
+                  <h3 className="font-display text-xl font-bold text-amber-50 mb-2">{f.title}</h3>
+                  <p className="text-amber-200/75 text-sm leading-relaxed">{f.text}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* How It Works */}
+        {/* How it works */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <h2 className="text-4xl font-bold text-amber-50 mb-12 text-center">How It Works</h2>
-
-          <div className="space-y-8">
-            <div className="flex gap-6 items-start">
-              <div className="bg-amber-600 rounded-full w-12 h-12 flex items-center justify-center flex-shrink-0 font-bold text-white">1</div>
-              <div>
-                <h3 className="text-2xl font-bold text-amber-50 mb-2">Post a Task</h3>
-                <p className="text-amber-200">Poster creates a bounty and sends GNOT payment. Funds held in escrow.</p>
+          <h2 className="font-display text-3xl md:text-4xl font-bold text-amber-50 mb-10 text-center">How It Works</h2>
+          <div className="grid md:grid-cols-2 gap-5 max-w-4xl mx-auto">
+            {STEPS.map((s) => (
+              <div key={s.n} className="flex gap-5 items-start bg-black/25 border border-amber-800/30 rounded-2xl p-6">
+                <div className="bg-amber-500 text-[#1c110a] rounded-full w-11 h-11 flex items-center justify-center shrink-0 font-display font-black text-lg">{s.n}</div>
+                <div>
+                  <h3 className="text-lg font-bold text-amber-50 mb-1">{s.title}</h3>
+                  <p className="text-amber-200/75 text-sm leading-relaxed">{s.text}</p>
+                </div>
               </div>
-            </div>
-
-            <div className="flex gap-6 items-start">
-              <div className="bg-amber-600 rounded-full w-12 h-12 flex items-center justify-center flex-shrink-0 font-bold text-white">2</div>
-              <div>
-                <h3 className="text-2xl font-bold text-amber-50 mb-2">Builder Claims</h3>
-                <p className="text-amber-200">Builder claims the bounty and starts working on it.</p>
-              </div>
-            </div>
-
-            <div className="flex gap-6 items-start">
-              <div className="bg-amber-600 rounded-full w-12 h-12 flex items-center justify-center flex-shrink-0 font-bold text-white">3</div>
-              <div>
-                <h3 className="text-2xl font-bold text-amber-50 mb-2">Submit Work</h3>
-                <p className="text-amber-200">Builder submits work with GitHub link or other proof of completion.</p>
-              </div>
-            </div>
-
-            <div className="flex gap-6 items-start">
-              <div className="bg-amber-600 rounded-full w-12 h-12 flex items-center justify-center flex-shrink-0 font-bold text-white">4</div>
-              <div>
-                <h3 className="text-2xl font-bold text-amber-50 mb-2">Approve & Pay</h3>
-                <p className="text-amber-200">Poster approves work. Builder gets paid from escrow instantly.</p>
-              </div>
-            </div>
+            ))}
           </div>
         </section>
 
-        {/* Live Status */}
-        <section className="bg-black/30 py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-4xl font-bold text-amber-50 mb-6 text-center">Live on Onyx Testnet</h2>
-            <p className="text-amber-200 text-center max-w-2xl mx-auto mb-8">
-              Bounties, escrow, and reputation live on-chain at{' '}
-              <code className="text-amber-100">gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board</code>.
-              The board below reads that realm directly — the demo bounty
-              was already completed and paid on-chain.
-            </p>
-            <LiveBoard />
-            <div className="text-center">
-              <a href="/bounties" className="bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-8 rounded-lg transition inline-block">
-                View live bounties →
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* CTA Section */}
+        {/* CTA */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-          <h2 className="text-4xl font-bold text-amber-50 mb-6">Ready to Start?</h2>
-          <p className="text-xl text-amber-200 mb-8">Deploy to Gno.land Onyx testnet in minutes</p>
-
-          <div className="bg-amber-900/50 border border-amber-700 rounded-lg p-8 max-w-2xl mx-auto backdrop-blur-sm mb-8">
-            <pre className="text-left text-amber-100 text-sm overflow-x-auto">
+          <h2 className="font-display text-3xl md:text-4xl font-bold text-amber-50 mb-4">Ready to Start?</h2>
+          <p className="text-lg text-amber-200/75 mb-8">Deploy to Gno.land Onyx testnet in minutes</p>
+          <div className="bg-black/40 border border-amber-800/40 rounded-2xl p-6 max-w-2xl mx-auto backdrop-blur-sm mb-8 text-left">
+            <pre className="text-amber-100 text-sm overflow-x-auto leading-relaxed">
 {`# Get testnet GNOT
 Visit https://faucet.gno.land
 
@@ -241,25 +199,18 @@ bash scripts/deploy.sh mykey onyx-1 \\
 https://onyx.testnets.gno.land/r/g15wuuukdm97pu2u9ukpjs6yss96we6zncyvn4rs/questboard/board`}
             </pre>
           </div>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="https://github.com/xxcode66-source/questboard" target="_blank" rel="noopener noreferrer" className="bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-8 rounded-lg transition">
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <a href="https://github.com/xxcode66-source/questboard" target="_blank" rel="noopener noreferrer" className="bg-amber-500 hover:bg-amber-400 text-[#1c110a] font-bold py-3 px-8 rounded-full transition shadow-lg shadow-amber-900/50">
               View on GitHub
             </a>
-            <a href="https://docs.gno.land" target="_blank" rel="noopener noreferrer" className="bg-amber-700 hover:bg-amber-800 text-white font-bold py-3 px-8 rounded-lg transition">
+            <a href="https://docs.gno.land" target="_blank" rel="noopener noreferrer" className="bg-white/10 hover:bg-white/15 text-amber-50 font-bold py-3 px-8 rounded-full transition border border-amber-200/30">
               Gno.land Docs
             </a>
           </div>
         </section>
 
-        {/* Footer */}
-        <footer className="bg-black/50 border-t border-amber-700 py-8 mt-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-amber-300">
-            <p>Built with 🍺 on Gno.land • Gnome Tavern Hackathon 2026</p>
-            <p className="text-sm text-amber-400 mt-2">© 2026 Questboard • MIT License</p>
-          </div>
-        </footer>
-      </main>
+        <Footer />
+      </div>
     </>
   );
 }
