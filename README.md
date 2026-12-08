@@ -21,7 +21,7 @@ escrow, claim it, submit work, and get paid on approval. Built for the
 | `gno lint` | clean |
 | Web `npm run build` | **PASS**, 6 routes: `/`, `/bounties`, `/bounties/[id]`, `/leaderboard`, `/404`, `/_app` |
 | Live Onyx deployment | **✅ LIVE** — see below |
-| Website (Vercel) | **✅ LIVE** — https://questboard-xxcode.vercel.app/ |
+| Website (Vercel) | **✅ LIVE** — https://questboard-eight-sepia.vercel.app/ |
 
 28 tests total. No claim in this repo is made without a test or a build
 behind it.
@@ -45,7 +45,7 @@ paths were rejected on-chain (`is not authorized to deploy packages to
 namespace 'questboard'`), so the modules were moved under the deployer
 address — the same convention every other Gnome Tavern project uses.
 
-**Website:** https://questboard-xxcode.vercel.app/ — live board with search/sort,
+**Website:** https://questboard-eight-sepia.vercel.app/ — live board with search/sort,
 per-bounty detail pages, live claim countdowns, and Adena wallet actions
 (connect in the top bar, then post, claim, submit, approve/reject from the
 site; gnokey commands still work as an alternative).
