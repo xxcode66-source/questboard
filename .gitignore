@@ -1,0 +1,9 @@
+# Parent directories - only track Questboard
+**/../*
+!gnomod.toml
+!p/
+!r/
+!scripts/
+!docs/
+!*.md
+!LICENSE
