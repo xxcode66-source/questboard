@@ -93,6 +93,12 @@ export function Nav({ active }: { active?: 'bounties' | 'leaderboard' | 'profile
         </Link>
         {/* Links sit on their own row on phones so the bar never overflows. */}
         <div className="order-3 w-full sm:order-none sm:w-auto flex items-center gap-4 sm:gap-5">
+          {link('/bounties', 'Bounties', active === 'bounties')}
+          {link('/leaderboard', 'Leaderboard', active === 'leaderboard')}
+          {link('/profile', 'Profile', active === 'profile')}
+        </div>
+        {/* Live badge sits at the right edge, next to Connect Wallet. */}
+        <div className="flex items-center gap-3">
           <span className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -100,37 +106,107 @@ export function Nav({ active }: { active?: 'bounties' | 'leaderboard' | 'profile
             </span>
             LIVE · ONYX
           </span>
-          {link('/bounties', 'Bounties', active === 'bounties')}
-          {link('/leaderboard', 'Leaderboard', active === 'leaderboard')}
-          {link('/profile', 'Profile', active === 'profile')}
+          <WalletButton />
         </div>
-        <WalletButton />
       </div>
     </nav>
   );
 }
 
+/** Scroll-reveal wrapper: fades + rises into view once, when scrolled to. */
+export function Reveal({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  return (
+    <div ref={ref} style={{ transitionDelay: `${delay}ms` }} className={`reveal ${visible ? 'reveal-visible' : ''} ${className}`}>
+      {children}
+    </div>
+  );
+}
 export function Footer() {
   return (
-    <footer className="border-t border-amber-800/50 py-10 mt-4">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <p className="text-amber-200/80 text-sm mb-3">Built with 🍺 on Gno.land · Gnome Tavern Hackathon 2026</p>
-        <p className="text-amber-200/50 text-xs">
-          Realm:{' '}
-          <code className="text-amber-200/70" title={REALM_PATH}>
-            gno.land/r/g15wuu…n4rs/questboard/board
-          </code>
-        </p>
-        <p className="text-amber-200/50 text-xs mt-2">
-          <a className="underline hover:text-amber-200" href={GNOWEB_URL} target="_blank" rel="noopener noreferrer">
-            Open in gnoweb →
-          </a>
-          {' · '}
-          <a className="underline hover:text-amber-200" href="https://github.com/xxcode66-source/questboard" target="_blank" rel="noopener noreferrer">
-            Source on GitHub →
-          </a>
-          {' · '}© 2026 Questboard · MIT License
-        </p>
+    <footer className="border-t border-amber-800/50 mt-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="grid gap-8 sm:grid-cols-3 text-center sm:text-left">
+          {/* Brand */}
+          <div>
+            <div className="flex items-center justify-center sm:justify-start gap-2.5 mb-3">
+              <img src="/logo.png" alt="Questboard logo" className="h-9 w-9" />
+              <span className="font-display text-lg font-bold text-amber-100">Questboard</span>
+            </div>
+            <p className="text-amber-200/70 text-sm">
+              A tavern-themed bounty board on Gno.land. Post a task, lock GNOT in escrow, pay on approval.
+            </p>
+          </div>
+          {/* Explore */}
+          <div>
+            <h3 className="font-display text-sm font-bold tracking-wide text-amber-100 mb-3">EXPLORE</h3>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <Link href="/bounties" className="text-amber-200/70 hover:text-amber-200">
+                  Bounties
+                </Link>
+              </li>
+              <li>
+                <Link href="/leaderboard" className="text-amber-200/70 hover:text-amber-200">
+                  Leaderboard
+                </Link>
+              </li>
+              <li>
+                <Link href="/profile" className="text-amber-200/70 hover:text-amber-200">
+                  Profile
+                </Link>
+              </li>
+            </ul>
+          </div>
+          {/* Resources */}
+          <div>
+            <h3 className="font-display text-sm font-bold tracking-wide text-amber-100 mb-3">RESOURCES</h3>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <a className="text-amber-200/70 hover:text-amber-200" href={GNOWEB_URL} target="_blank" rel="noopener noreferrer">
+                  Open in gnoweb →
+                </a>
+              </li>
+              <li>
+                <a className="text-amber-200/70 hover:text-amber-200" href="https://github.com/xxcode66-source/questboard" target="_blank" rel="noopener noreferrer">
+                  Source on GitHub →
+                </a>
+              </li>
+              <li>
+                <a className="text-amber-200/70 hover:text-amber-200" href="https://dorahacks.io/hackathon/gnome-tavern" target="_blank" rel="noopener noreferrer">
+                  Gnome Tavern Hackathon →
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-amber-800/40 mt-8 pt-5 text-center sm:flex sm:items-center sm:justify-between sm:gap-4">
+          <p className="text-amber-200/50 text-xs break-all">
+            Realm:{' '}
+            <a className="text-amber-200/70 hover:text-amber-200 underline" href={GNOWEB_URL} target="_blank" rel="noopener noreferrer">
+              {REALM_PATH}
+            </a>
+          </p>
+          <p className="text-amber-200/50 text-xs mt-2 sm:mt-0 shrink-0">
+            Built on Gno.land · Gnome Tavern Hackathon 2026 · © 2026 Questboard · MIT License
+          </p>
+        </div>
       </div>
     </footer>
   );
