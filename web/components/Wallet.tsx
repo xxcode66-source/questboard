@@ -45,14 +45,14 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // On load: if Adena is present and this site was connected before,
-  // restore the session silently (no popup).
+  // On load: GetAccount is a silent read (no popup), so if the site was
+  // already established in Adena, restore the session on every load.
+  // (Relying only on a flag set after a successful connect breaks when
+  // the first connect attempt failed with "already connected".)
   useEffect(() => {
     setInstalled(isAdenaInstalled());
     if (typeof window === 'undefined') return;
-    if (window.localStorage.getItem(STORAGE_KEY) === '1') {
-      refresh().catch(() => {});
-    }
+    refresh().catch(() => {});
     const adena = getAdena();
     adena?.On('changedAccount', () => {
       refresh().catch(() => {});

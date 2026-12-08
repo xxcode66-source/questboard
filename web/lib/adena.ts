@@ -74,8 +74,17 @@ export function parseGnot(coins: string): number {
 export async function connectAdena(): Promise<{ address: string; balanceGnot: number }> {
   const adena = getAdena();
   if (!adena) throw new Error('Adena wallet is not installed.');
-  const est = await adena.AddEstablish('Questboard');
-  if (est.status !== 'success') throw new Error(est.message || 'Connection rejected in Adena.');
+  // AddEstablish fails with "The account is already connected to this
+  // website." when the site was connected before — that is not an error,
+  // it just means we can go straight to GetAccount().
+  try {
+    const est = await adena.AddEstablish('Questboard');
+    if (est.status !== 'success' && !/already connected/i.test(est.message || '')) {
+      throw new Error(est.message || 'Connection rejected in Adena.');
+    }
+  } catch (e) {
+    if (!(e instanceof Error && /already connected/i.test(e.message))) throw e;
+  }
   // Make sure the wallet is on the Onyx testnet.
   try {
     const net = await adena.GetNetwork();
