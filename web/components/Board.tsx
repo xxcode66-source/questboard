@@ -1,5 +1,5 @@
 import React from 'react';
-import { GNOWEB_URL, REALM_PATH, shortAddr, type BountyRow, type LeaderRow } from '../lib/board';
+import { GNOWEB_URL, REALM_PATH, formatDeadline, shortAddr, type BountyDetail, type BountyRow, type LeaderRow } from '../lib/board';
 
 export function Nav({ active }: { active?: 'bounties' | 'leaderboard' }) {
   const link = (href: string, label: string, isActive?: boolean) => (
@@ -86,6 +86,60 @@ export function BountyCard({ b }: { b: BountyRow }) {
       <div className="mt-4 flex items-center justify-between">
         <span className="text-sm text-amber-200/70">Reward</span>
         <span className="font-display text-lg font-bold gold-text">{b.reward || '—'}</span>
+      </div>
+    </article>
+  );
+}
+
+// Detailed card with a link to the task itself (gnoweb bounty page).
+export function BountyDetailCard({ b }: { b: BountyDetail }) {
+  const paid = b.status === 3;
+  const taskUrl = `${GNOWEB_URL}:bounty/${b.id}`;
+  return (
+    <article className="bg-[#241811] border border-amber-800/40 rounded-2xl p-5 shadow-lg shadow-black/30 hover:border-amber-500/60 hover:-translate-y-0.5 transition flex flex-col">
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="text-lg font-semibold text-amber-50 leading-snug">{b.title}</h3>
+        <span
+          className={`shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${
+            paid ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
+          }`}
+        >
+          {paid ? '✅ Paid' : '● Open'}
+        </span>
+      </div>
+      {b.description && <p className="text-amber-200/75 text-sm leading-relaxed mt-2 line-clamp-3">{b.description}</p>}
+      <div className="mt-4 space-y-1.5 text-sm">
+        <div className="flex items-center justify-between">
+          <span className="text-amber-200/70">Reward</span>
+          <span className="font-display font-bold gold-text">{b.rewardGnot} GNOT</span>
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-amber-200/70">Posted by</span>
+          <code className="text-amber-100 text-xs" title={b.poster}>{shortAddr(b.poster)}</code>
+        </div>
+        {!paid && (
+          <div className="flex items-center justify-between">
+            <span className="text-amber-200/70">Claim by</span>
+            <span className="text-amber-100 text-xs">{formatDeadline(b.claimDeadline)}</span>
+          </div>
+        )}
+        {paid && b.worker && (
+          <div className="flex items-center justify-between">
+            <span className="text-amber-200/70">Completed by</span>
+            <code className="text-amber-100 text-xs" title={b.worker}>{shortAddr(b.worker)}</code>
+          </div>
+        )}
+      </div>
+      <div className="mt-4 pt-4 border-t border-amber-800/30 flex items-center gap-4">
+        <a href={taskUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-amber-300 hover:text-amber-200">
+          View task →
+        </a>
+        {paid && b.submissionUrl && (
+          <a href={b.submissionUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-amber-200/70 hover:text-amber-100 underline">
+            Submission ↗
+          </a>
+        )}
+        <span className="ml-auto text-xs text-amber-200/40">{b.id}</span>
       </div>
     </article>
   );

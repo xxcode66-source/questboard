@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
-import { fetchBoard, parseBounties, parseStats, type BoardStats } from '../lib/board';
-import { Nav, Footer, BountyCard, EmptyBoard, SkeletonCard } from '../components/Board';
+import { fetchBounties, type BountyDetail } from '../lib/board';
+import { Nav, Footer, BountyDetailCard, EmptyBoard, SkeletonCard } from '../components/Board';
 
 function StatCard({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
@@ -14,15 +14,15 @@ function StatCard({ label, value, sub }: { label: string; value: string; sub: st
 }
 
 function LiveBoard() {
-  const [bounties, setBounties] = useState<ReturnType<typeof parseBounties> | null>(null);
+  const [bounties, setBounties] = useState<BountyDetail[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    fetchBoard('open')
+    fetchBounties()
       .then((d) => {
         if (!cancelled) {
-          if (d.ok && d.lines) setBounties(parseBounties(d.lines));
+          if (d.ok && d.open) setBounties(d.open);
           else setError(d.error || 'unknown error');
         }
       })
@@ -49,8 +49,8 @@ function LiveBoard() {
       )}
       {bounties !== null && bounties.length > 0 && (
         <div className="grid gap-4">
-          {bounties.slice(0, 5).map((b, i) => (
-            <BountyCard key={i} b={b} />
+          {bounties.slice(0, 5).map((b) => (
+            <BountyDetailCard key={b.id} b={b} />
           ))}
         </div>
       )}
@@ -75,13 +75,19 @@ const STEPS = [
 ];
 
 export default function Home() {
-  const [stats, setStats] = useState<BoardStats | null>(null);
+  const [stats, setStats] = useState<{ open: string; completed: string; escrowed: string } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    fetchBoard('')
+    fetchBounties()
       .then((d) => {
-        if (!cancelled && d.ok && d.lines) setStats(parseStats(d.lines));
+        if (!cancelled && d.ok && d.open && d.stats) {
+          setStats({
+            open: String(d.open.length),
+            completed: String(d.stats.completed),
+            escrowed: `${d.stats.escrowedGnot} GNOT`,
+          });
+        }
       })
       .catch(() => {
         // Stats are a bonus; the page works without them.

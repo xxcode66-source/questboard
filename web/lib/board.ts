@@ -108,3 +108,41 @@ export function shortAddr(addr: string): string {
   if (addr.length <= 14) return addr;
   return `${addr.slice(0, 8)}…${addr.slice(-6)}`;
 }
+
+// Structured bounties from /api/bounties (qeval: full structs with IDs,
+// so cards can link to their task page :bounty/<id>).
+export interface BountyDetail {
+  id: string;
+  poster: string;
+  title: string;
+  description: string;
+  rewardGnot: number;
+  worker: string;
+  submissionUrl: string;
+  submissionNote: string;
+  status: number;
+  claimDeadline: number;
+  reviewDeadline: number;
+}
+
+export interface BountiesResponse {
+  ok: boolean;
+  open?: BountyDetail[];
+  paid?: BountyDetail[];
+  stats?: { posted: number; completed: number; paidGnot: number; escrowedGnot: number };
+  error?: string;
+}
+
+export async function fetchBounties(): Promise<BountiesResponse> {
+  const r = await fetch('/api/bounties');
+  return (await r.json()) as BountiesResponse;
+}
+
+export function formatDeadline(unixSeconds: number): string {
+  if (!unixSeconds) return '—';
+  return new Date(unixSeconds * 1000).toLocaleDateString('en-US', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
