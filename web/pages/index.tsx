@@ -74,7 +74,7 @@ const HOW_STEPS = [
  * the 400vh container switches the step; the pixel number flickers in
  * and the word slides up, like a display settling on the next step.
  */
-function HowItWorksScroll() {
+function HowItWorksScroll({ topBounty, paidGnot }: { topBounty: BountyDetail | null; paidGnot: number | null }) {
   const ref = React.useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
   useEffect(() => {
@@ -97,7 +97,7 @@ function HowItWorksScroll() {
       <div className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center">
         <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
           <p className="font-space-mono text-xs tracking-widest text-amber-500 mb-8 md:mb-12">
-            <span className="text-amber-500">■</span> How it settles
+            <span className="text-amber-500">■</span> Chapter 02 — How it settles
           </p>
           <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-16">
             <div key={s.n} className="pixel-in font-pixel text-amber-500 leading-none text-[5rem] md:text-[11rem] select-none">
@@ -109,6 +109,35 @@ function HowItWorksScroll() {
                 <span className="text-amber-500">.</span>
               </h3>
               <p className="text-amber-200/75 text-base md:text-lg leading-relaxed max-w-md mt-5">{s.text}</p>
+              {/* Small live visual per beat, keyed to the step so it swaps with the word. */}
+              <div key={`v${s.n}`} className="word-in mt-6">
+                {step === 0 && (
+                  <div className="inline-flex max-w-full items-center gap-3 rounded-full border border-amber-500/40 bg-amber-500/10 px-4 py-2.5">
+                    <span className="font-space-mono text-xs text-amber-200/60 shrink-0">Top open bounty</span>
+                    <span className="font-space-mono text-sm font-bold text-amber-300 truncate">
+                      {topBounty ? `${topBounty.title} · ${topBounty.rewardGnot} GNOT` : 'Reward locked in escrow'}
+                    </span>
+                  </div>
+                )}
+                {step === 1 && (
+                  <p className="font-space-mono text-sm text-amber-100/80">
+                    One bounty. One builder. <span className="text-amber-200/50">First come, first served.</span>
+                  </p>
+                )}
+                {step === 2 && (
+                  <p className="font-space-mono text-sm text-amber-100/80">
+                    <span className="text-amber-400">Submitted</span>
+                    <span className="text-amber-200/50"> → Reviewed → </span>
+                    <span className="text-emerald-300">Approved</span>
+                  </p>
+                )}
+                {step === 3 && (
+                  <p className="font-space-mono text-sm text-amber-100/80">
+                    <span className="font-pixel text-amber-400 text-base">{paidGnot !== null ? `${paidGnot} GNOT` : '… GNOT'}</span>{' '}
+                    <span className="text-amber-200/50">already paid out, on-chain.</span>
+                  </p>
+                )}
+              </div>
             </div>
           </div>
           <div className="flex items-center gap-3 mt-12 md:mt-16">
@@ -210,8 +239,100 @@ function TerminalCard({ t }: { t: (typeof TERMINALS)[number] }) {
   );
 }
 
+/** Q logo flanked by hairlines — the recurring chapter divider. */
+function QDivider() {
+  return (
+    <div aria-hidden className="flex items-center gap-4 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <span className="h-px flex-1 bg-amber-500/25" />
+      <img src="/logo.png" alt="" className="h-7 w-7 opacity-70" />
+      <span className="h-px flex-1 bg-amber-500/25" />
+    </div>
+  );
+}
+
+const PROBLEMS = [
+  { n: '01', word: 'Scattered.', text: 'Bounties live in chats, docs and DMs. Nobody can see them all — and good work never finds its poster.' },
+  { n: '02', word: 'Unsecured.', text: 'No escrow means the poster can vanish after delivery. The builder does the work and is left unpaid.' },
+  { n: '03', word: 'Trust-based.', text: 'Payment depends on a promise, not a contract. A promise is not a settlement.' },
+];
+
+/** Chapter 01 — the problem the board exists to solve. */
+function ProblemSection() {
+  return (
+    <section className="relative overflow-hidden">
+      {/* Subtle oversized Q watermark, desktop only. */}
+      <img aria-hidden src="/logo.png" alt="" className="pointer-events-none hidden lg:block absolute -right-16 top-1/2 -translate-y-1/2 h-96 w-96 opacity-[0.05]" />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28">
+        <Reveal>
+          <p className="font-space-mono text-xs tracking-widest text-amber-500 mb-6">
+            <span className="text-amber-500">■</span> Chapter 01 — The problem
+          </p>
+          <h2 className="font-display font-black text-amber-50 leading-[1.02] text-5xl md:text-7xl max-w-4xl">
+            The work gets done.
+            <br />
+            <span className="text-amber-500">The payment doesn’t follow.</span>
+          </h2>
+          <p className="text-amber-200/70 text-base md:text-lg leading-relaxed max-w-2xl mt-6">
+            Gno.land runs on builders, but its bounties have no home. A task posted in a chat is a task half-lost — and a builder who ships has no guarantee the GNOT ever arrives.
+          </p>
+        </Reveal>
+        <div className="grid md:grid-cols-3 gap-8 md:gap-10 mt-14">
+          {PROBLEMS.map((p, i) => (
+            <Reveal key={p.n} delay={i * 120}>
+              <div className="border-t border-amber-500/40 pt-5">
+                <div className="font-pixel text-amber-500 text-lg">{p.n}</div>
+                <h3 className="font-display text-2xl font-bold text-amber-50 mt-3">{p.word}</h3>
+                <p className="text-amber-200/70 text-sm leading-relaxed mt-2">{p.text}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Chapter 03 — live proof, read from the same board data as the hero stats. */
+function LiveProofBand({ stats }: { stats: { posted: string; completed: string; paid: string; escrowed: string } | null }) {
+  const items = [
+    { value: stats ? stats.posted : '…', unit: 'bounties', label: 'Posted' },
+    { value: stats ? stats.completed : '…', unit: 'bounties', label: 'Completed' },
+    { value: stats ? stats.paid : '…', unit: 'GNOT', label: 'Paid out' },
+    { value: stats ? stats.escrowed : '…', unit: 'GNOT', label: 'Escrowed' },
+  ];
+  return (
+    <section className="border-y border-amber-500/20 bg-[#141009]/60">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+        <Reveal>
+          <p className="font-space-mono text-xs tracking-widest text-amber-500 mb-3">
+            <span className="text-amber-500">■</span> Chapter 03 — Live proof · Onyx testnet
+          </p>
+          <h2 className="font-display text-4xl md:text-6xl font-black text-amber-50 mb-10">
+            The board keeps score<span className="text-amber-500">.</span>
+          </h2>
+        </Reveal>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+          {items.map((it, i) => (
+            <Reveal key={it.label} delay={i * 100}>
+              <div className="border-t border-amber-500/40 pt-4">
+                <div className="font-pixel text-amber-400 text-3xl md:text-4xl leading-none break-words">{it.value}</div>
+                <div className="font-space-mono text-[11px] tracking-widest uppercase text-amber-200/60 mt-3">
+                  {it.unit} · {it.label}
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal delay={200}>
+          <p className="text-amber-200/60 text-sm mt-10">Read straight from the deployed realm. When the board is empty, it says so.</p>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
-  const [stats, setStats] = useState<{ open: string; completed: string; escrowed: string } | null>(null);
+  const [stats, setStats] = useState<{ open: string; posted: string; completed: string; paid: string; escrowed: string } | null>(null);
   const [topBounty, setTopBounty] = useState<BountyDetail | null>(null);
 
   useEffect(() => {
@@ -221,8 +342,10 @@ export default function Home() {
         if (!cancelled && d.ok && d.open && d.stats) {
           setStats({
             open: String(d.open.length),
+            posted: String(d.stats.posted),
             completed: String(d.stats.completed),
-            escrowed: `${d.stats.escrowedGnot} GNOT`,
+            paid: String(d.stats.paidGnot),
+            escrowed: String(d.stats.escrowedGnot),
           });
           const top = [...d.open].sort((a, b) => b.rewardGnot - a.rewardGnot)[0];
           if (top) setTopBounty(top);
@@ -289,17 +412,26 @@ export default function Home() {
               <div className="grid grid-cols-3 gap-6 max-w-2xl mt-14">
                 <StatCard label="Open bounties" value={stats ? stats.open : '…'} sub="waiting for a builder" />
                 <StatCard label="Completed" value={stats ? stats.completed : '…'} sub="paid out from escrow" />
-                <StatCard label="Total escrowed" value={stats ? stats.escrowed : '…'} sub="held by the board realm" />
+                <StatCard label="Total escrowed" value={stats ? `${stats.escrowed} GNOT` : '…'} sub="held by the board realm" />
               </div>
             </Reveal>
           </div>
         </header>
 
+        <QDivider />
+
+        <ProblemSection />
+
+        {/* How it works — sticky scroll, pixel numbers morph 1 → 4 */}
+        <HowItWorksScroll topBounty={topBounty} paidGnot={stats ? Number(stats.paid) : null} />
+
+        <LiveProofBand stats={stats} />
+
         {/* Live board preview */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <Reveal>
             <p className="font-space-mono text-xs tracking-widest text-amber-500 mb-4">
-              <span className="text-amber-500">■</span> Live from the chain
+              <span className="text-amber-500">■</span> Chapter 04 — Live from the chain
             </p>
             <h2 className="font-display text-4xl md:text-6xl font-black text-amber-50 mb-3">
               Open bounties<span className="text-amber-500">.</span>
@@ -315,9 +447,6 @@ export default function Home() {
             </Link>
           </div>
         </section>
-
-        {/* How it works — sticky scroll, pixel numbers morph 1 → 4 */}
-        <HowItWorksScroll />
 
         {/* Big statement + live bounty card */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
@@ -404,6 +533,8 @@ export default function Home() {
             </Reveal>
           </div>
         </section>
+
+        <QDivider />
 
         {/* CTA — three mac-style terminal windows, one per step */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
